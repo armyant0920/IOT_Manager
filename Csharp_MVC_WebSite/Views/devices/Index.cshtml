@@ -1,0 +1,109 @@
+﻿@model IEnumerable<Csharp_MVC_WebSite.IOT.device.device>
+
+@{
+   
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Index</title>
+</head>
+<body>
+    <p>
+        @Html.ActionLink("Create New", "Create")
+    </p>
+    <table class="table">
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.deviceid)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.macid)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.wifiip)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.status)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.start_time)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.end_time)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.interval)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ownerid)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.signin)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.lastupdate)
+            </th>
+            <th>
+                <label>操作</label>
+            </th>
+        </tr>
+    
+    @foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.deviceid)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.macid)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.wifiip)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.description)
+            </td>
+            <td>
+         
+                @(item.status==0?"false":"true")
+                @*@Html.DisplayFor(modelItem => item.status)*@
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.start_time)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.end_time)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.interval)
+            </td>
+
+            <td>
+                @Html.DisplayFor(modelItem => item.ownerid)
+            </td>
+
+            <td>
+                @Html.DisplayFor(modelItem => item.signin)
+            </td>
+
+            <td>
+                @Html.DisplayFor(modelItem => item.lastupdate)
+            </td>
+
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { deviceid = item.deviceid, macid = item.macid/* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Details", "Details", new { deviceid = item.deviceid, macid = item.macid/* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Delete", "Delete", new { deviceid = item.deviceid, macid = item.macid })
+            </td>
+        </tr>
+    }
+    
+    </table>
+</body>
+</html>

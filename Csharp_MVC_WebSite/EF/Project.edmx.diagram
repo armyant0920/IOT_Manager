@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="b77128d19d5f4ba2a9819887dd2e0e59" Name="Diagram1">
+        <EntityTypeShape EntityType="projectModel.Activity" Width="1.5" PointX="5.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.Advertisement" Width="1.5" PointX="3" PointY="2" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.article" Width="1.5" PointX="7.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.Attendance" Width="1.5" PointX="3" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.blog" Width="1.5" PointX="3" PointY="10.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.Collect" Width="1.5" PointX="9.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.comment" Width="1.5" PointX="3" PointY="14.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.Favorite" Width="1.5" PointX="5.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.Image" Width="1.5" PointX="7.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.MemberBean" Width="1.5" PointX="0.75" PointY="11.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.OrderItems" Width="1.5" PointX="8" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.OrderTable" Width="1.5" PointX="5.75" PointY="1.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.Product" Width="1.5" PointX="9.75" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.Record" Width="1.5" PointX="3" PointY="17.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="projectModel.video" Width="1.5" PointX="3" PointY="21.25" IsExpanded="true" />
+        <AssociationConnector Association="projectModel.FK4q80l9hpkq79yk5xk4n2kw3kb" ManuallyRouted="false" />
+        <AssociationConnector Association="projectModel.FK3svx4semyos2gq7cmxulp20g9" ManuallyRouted="false" />
+        <AssociationConnector Association="projectModel.FK9hhgym8o8m5i85wlieyjwvpug" ManuallyRouted="false" />
+        <AssociationConnector Association="projectModel.FKkkpr6npm7r1s380g6ylvos8fp" ManuallyRouted="false" />
+        <AssociationConnector Association="projectModel.FK8c7wrafr9i6wkaub9nr27dl4t" ManuallyRouted="false" />
+        <AssociationConnector Association="projectModel.FKffn8hqunsjgi65f0qw357yk0k" ManuallyRouted="false" />
+        <AssociationConnector Association="projectModel.FKn65x1pact3dk3vs71s0rwneg4" ManuallyRouted="false" />
+        <AssociationConnector Association="projectModel.FK7c0xp9ttwyf42kqs4lvkpiik1" ManuallyRouted="false" />
+        <AssociationConnector Association="projectModel.FKd4uaxtvy9vnnb5quixu5c26oh" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

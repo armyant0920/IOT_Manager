@@ -1,0 +1,91 @@
+﻿@*@model IEnumerable<Csharp_MVC_WebSite.EF.Product>*@
+
+@{
+    ViewBag.Title = "Devices";
+    Layout = "~/Views/Custom/_LayoutPage1.cshtml";
+}
+
+<h2>ProductList</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>          
+            <label>DeviceID</label>
+        </th>
+        <th>
+           <lable>MACID</lable>
+        </th>
+        <th>
+            <label>裝置註釋</label>
+        </th>
+        <th>
+            <label>裝置狀態</label>
+        </th>
+        <th>
+           <label>任務起始時間</label>
+        </th>
+        <th>
+            <label>中止任務時間</label>
+        </th>
+        <th>
+            <label>任務執行間隔(分)</label>
+        </th>
+        <th>
+            <label>裝置管理者ID</label>
+        </th>
+        
+    </tr>
+
+@*@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.brandno)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.brandname)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.producttype)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.productname)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.productseries)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.productcategory)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.skintype)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.productprice)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.imagepath)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.identify)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.productstatus)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.status)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.stock)
+        </td>
+        <td>
+            @Html.ActionLink("Edit", "Edit", new { id=item.productno }) |
+            @Html.ActionLink("Details", "Details", new { id=item.productno }) |
+            @Html.ActionLink("Delete", "Delete", new { id=item.productno })
+        </td>
+    </tr>
+}*@
+
+</table>

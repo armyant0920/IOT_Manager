@@ -1,0 +1,1025 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="projectModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Activity">
+          <Key>
+            <PropertyRef Name="activityid" />
+          </Key>
+          <Property Name="activityid" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="activityname" Type="nvarchar(max)" />
+          <Property Name="date" Type="date" />
+        </EntityType>
+        <EntityType Name="Advertisement">
+          <Key>
+            <PropertyRef Name="advid" />
+          </Key>
+          <Property Name="advid" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="advcategory" Type="nvarchar(max)" />
+          <Property Name="advcount" Type="int" />
+          <Property Name="advdesc" Type="nvarchar(max)" />
+          <Property Name="advlength" Type="int" />
+          <Property Name="advsourcetype" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="advtitle" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="endTime" Type="datetime" />
+          <Property Name="height" Type="int" />
+          <Property Name="owner" Type="nvarchar(max)" />
+          <Property Name="postTime" Type="datetime" />
+          <Property Name="source" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="status" Type="bit" Nullable="false" />
+          <Property Name="width" Type="int" />
+          <Property Name="member" Type="int" />
+        </EntityType>
+        <EntityType Name="article">
+          <Key>
+            <PropertyRef Name="articleid" />
+          </Key>
+          <Property Name="articleid" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="name" Type="nvarchar" MaxLength="255" />
+          <Property Name="gender" Type="nvarchar" MaxLength="255" />
+          <Property Name="age" Type="int" />
+          <Property Name="status" Type="int" />
+          <Property Name="time" Type="nvarchar" MaxLength="255" />
+          <Property Name="reflection" Type="nvarchar(max)" />
+        </EntityType>
+        <EntityType Name="Attendance">
+          <Key>
+            <PropertyRef Name="AId" />
+          </Key>
+          <Property Name="AId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="EventID" Type="varchar" MaxLength="255" />
+          <Property Name="Mailaddress" Type="varchar" MaxLength="255" />
+          <Property Name="MemberID" Type="nvarchar(max)" />
+          <Property Name="Pax" Type="int" />
+          <Property Name="Phone" Type="varchar" MaxLength="255" />
+          <Property Name="event_eventid" Type="int" />
+          <Property Name="member_id" Type="int" />
+        </EntityType>
+        <EntityType Name="blog">
+          <Key>
+            <PropertyRef Name="blogId" />
+          </Key>
+          <Property Name="blogId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="blogCategory" Type="nvarchar(max)" />
+          <Property Name="commentTime" Type="smalldatetime" />
+          <Property Name="fixedtime" Type="smalldatetime" />
+          <Property Name="identify" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="picture" Type="int" />
+          <Property Name="reflection" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="status" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="thumbs" Type="int" />
+          <Property Name="title" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="views" Type="int" />
+          <Property Name="member" Type="int" />
+        </EntityType>
+        <EntityType Name="Collect">
+          <Key>
+            <PropertyRef Name="cid" />
+          </Key>
+          <Property Name="cid" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="mid" Type="int" />
+          <Property Name="pid" Type="int" />
+          <Property Name="bid" Type="int" />
+          <Property Name="vid" Type="int" />
+        </EntityType>
+        <EntityType Name="comment">
+          <Key>
+            <PropertyRef Name="commentId" />
+          </Key>
+          <Property Name="commentId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="commentTime" Type="datetime" />
+          <Property Name="contentBox" Type="varchar" MaxLength="255" />
+          <Property Name="editTime" Type="datetime" />
+          <Property Name="keynumber" Type="varchar" MaxLength="255" />
+          <Property Name="status" Type="int" />
+          <Property Name="type" Type="varchar" MaxLength="255" />
+          <Property Name="member" Type="int" />
+          <Property Name="identify" Type="nvarchar" MaxLength="10" />
+        </EntityType>
+        <EntityType Name="Favorite">
+          <Key>
+            <PropertyRef Name="fid" />
+          </Key>
+          <Property Name="fid" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="mid" Type="int" />
+          <Property Name="pid" Type="int" />
+        </EntityType>
+        <EntityType Name="Image">
+          <Key>
+            <PropertyRef Name="imgid" />
+          </Key>
+          <Property Name="imgid" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="filename" Type="nvarchar(max)" />
+          <Property Name="filepath" Type="nvarchar(max)" />
+          <Property Name="image" Type="varbinary(max)" />
+        </EntityType>
+        <EntityType Name="MemberBean">
+          <Key>
+            <PropertyRef Name="memberid" />
+          </Key>
+          <Property Name="memberid" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="account" Type="nvarchar(max)" />
+          <Property Name="address" Type="nvarchar(max)" />
+          <Property Name="birth" Type="varchar" MaxLength="255" />
+          <Property Name="email" Type="nvarchar(max)" />
+          <Property Name="gender" Type="nvarchar(max)" />
+          <Property Name="name" Type="nvarchar(max)" />
+          <Property Name="password" Type="nvarchar(max)" />
+          <Property Name="phone" Type="nvarchar(max)" />
+          <Property Name="boss" Type="nvarchar(max)" />
+          <Property Name="iconid" Type="int" />
+          <Property Name="level" Type="int" />
+          <Property Name="introduce" Type="nvarchar(max)" />
+          <Property Name="ckpower" Type="bit" />
+          <Property Name="registertime" Type="datetime" />
+        </EntityType>
+        <EntityType Name="OrderItems">
+          <Key>
+            <PropertyRef Name="seqno" />
+          </Key>
+          <Property Name="seqno" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="productName" Type="varchar" MaxLength="255" />
+          <Property Name="productNo" Type="int" />
+          <Property Name="productPrice" Type="float" />
+          <Property Name="quantity" Type="int" />
+          <Property Name="fkOrderNo" Type="int" />
+          <Property Name="productImg" Type="varchar" MaxLength="255" />
+          <Property Name="brandName" Type="varchar" MaxLength="255" />
+          <Property Name="brandNo" Type="varchar" MaxLength="255" />
+          <Property Name="productSeries" Type="varchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="OrderTable">
+          <Key>
+            <PropertyRef Name="orderNo" />
+          </Key>
+          <Property Name="orderNo" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="customerId" Type="varchar" MaxLength="255" />
+          <Property Name="orderDate" Type="datetime2" Precision="7" />
+          <Property Name="status" Type="varchar" MaxLength="255" />
+          <Property Name="totalAmount" Type="float" />
+        </EntityType>
+        <EntityType Name="Product">
+          <Key>
+            <PropertyRef Name="productno" />
+          </Key>
+          <Property Name="brandno" Type="nvarchar" MaxLength="50" />
+          <Property Name="brandname" Type="nvarchar" MaxLength="50" />
+          <Property Name="producttype" Type="nvarchar" MaxLength="50" />
+          <Property Name="productno" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="productname" Type="nvarchar" MaxLength="50" />
+          <Property Name="productseries" Type="nvarchar" MaxLength="50" />
+          <Property Name="productcategory" Type="nvarchar" MaxLength="50" />
+          <Property Name="skintype" Type="nvarchar" MaxLength="50" />
+          <Property Name="productprice" Type="int" />
+          <Property Name="imagepath" Type="int" />
+          <Property Name="identify" Type="nvarchar" MaxLength="50" />
+          <Property Name="productstatus" Type="int" />
+          <Property Name="status" Type="int" />
+          <Property Name="stock" Type="int" />
+        </EntityType>
+        <EntityType Name="Record">
+          <Key>
+            <PropertyRef Name="recordid" />
+          </Key>
+          <Property Name="recordid" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="member_id" Type="int" />
+          <Property Name="recorddesc" Type="varchar" MaxLength="255" />
+          <Property Name="event" Type="int" />
+          <Property Name="member" Type="int" />
+        </EntityType>
+        <!--產生期間發現錯誤:
+警告 6013: 資料表/檢視 'project.dbo.reply' 未定義主索引鍵，也無法推斷有效的主索引鍵。此資料表/檢視已被排除。如果要使用此實體，您必須檢閱您的結構描述，加入正確的索引鍵，並將它取消註解。
+        <EntityType Name="reply">
+          <Property Name="commentTime " Type="datetime" />
+          <Property Name="editTime" Type="datetime" />
+          <Property Name="content" Type="nvarchar" MaxLength="255" />
+          <Property Name="replyId" Type="float" />
+          <Property Name="member" Type="nvarchar" MaxLength="255" />
+          <Property Name="status" Type="float" />
+          <Property Name="type" Type="nvarchar" MaxLength="255" />
+          <Property Name="keynumber" Type="float" />
+          <Property Name="contentBox" Type="varchar" MaxLength="255" />
+        </EntityType>-->
+        <EntityType Name="video">
+          <Key>
+            <PropertyRef Name="videoId" />
+          </Key>
+          <Property Name="videoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="commentTime" Type="smalldatetime" />
+          <Property Name="fixdTime" Type="smalldatetime" />
+          <Property Name="status" Type="int" />
+          <Property Name="title" Type="nvarchar" MaxLength="255" />
+          <Property Name="url" Type="nvarchar" MaxLength="255" />
+          <Property Name="video" Type="varbinary(max)" />
+          <Property Name="member" Type="int" />
+          <Property Name="coverUrl" Type="nvarchar(max)" />
+          <Property Name="viewCount" Type="int" />
+          <Property Name="thumbsup" Type="int" />
+          <Property Name="thumbsdown" Type="int" />
+          <Property Name="category" Type="nvarchar(max)" />
+          <Property Name="fixedTime" Type="smalldatetime" />
+          <Property Name="description" Type="nvarchar(max)" />
+        </EntityType>
+        <Association Name="FK3svx4semyos2gq7cmxulp20g9">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="Attendance" Type="Self.Attendance" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="Attendance">
+              <PropertyRef Name="member_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK4q80l9hpkq79yk5xk4n2kw3kb">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="Advertisement" Type="Self.Advertisement" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="Advertisement">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK7c0xp9ttwyf42kqs4lvkpiik1">
+          <End Role="OrderTable" Type="Self.OrderTable" Multiplicity="0..1" />
+          <End Role="OrderItems" Type="Self.OrderItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="OrderTable">
+              <PropertyRef Name="orderNo" />
+            </Principal>
+            <Dependent Role="OrderItems">
+              <PropertyRef Name="fkOrderNo" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK8c7wrafr9i6wkaub9nr27dl4t">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="Record" Type="Self.Record" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="Record">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK9hhgym8o8m5i85wlieyjwvpug">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="blog" Type="Self.blog" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="blog">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FKd4uaxtvy9vnnb5quixu5c26oh">
+          <End Role="Record" Type="Self.Record" Multiplicity="1" />
+          <End Role="Record1" Type="Self.Record" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="Record">
+              <PropertyRef Name="recordid" />
+            </Principal>
+            <Dependent Role="Record1">
+              <PropertyRef Name="recordid" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FKffn8hqunsjgi65f0qw357yk0k">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="video" Type="Self.video" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="video">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FKkkpr6npm7r1s380g6ylvos8fp">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="comment" Type="Self.comment" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="comment">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FKn65x1pact3dk3vs71s0rwneg4">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="Record" Type="Self.Record" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="Record">
+              <PropertyRef Name="member_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="projectModelStoreContainer">
+          <EntitySet Name="Activity" EntityType="Self.Activity" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Advertisement" EntityType="Self.Advertisement" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="article" EntityType="Self.article" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Attendance" EntityType="Self.Attendance" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="blog" EntityType="Self.blog" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Collect" EntityType="Self.Collect" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="comment" EntityType="Self.comment" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Favorite" EntityType="Self.Favorite" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Image" EntityType="Self.Image" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MemberBean" EntityType="Self.MemberBean" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="OrderItems" EntityType="Self.OrderItems" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="OrderTable" EntityType="Self.OrderTable" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Product" EntityType="Self.Product" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Record" EntityType="Self.Record" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="video" EntityType="Self.video" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK3svx4semyos2gq7cmxulp20g9" Association="Self.FK3svx4semyos2gq7cmxulp20g9">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="Attendance" EntitySet="Attendance" />
+          </AssociationSet>
+          <AssociationSet Name="FK4q80l9hpkq79yk5xk4n2kw3kb" Association="Self.FK4q80l9hpkq79yk5xk4n2kw3kb">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="Advertisement" EntitySet="Advertisement" />
+          </AssociationSet>
+          <AssociationSet Name="FK7c0xp9ttwyf42kqs4lvkpiik1" Association="Self.FK7c0xp9ttwyf42kqs4lvkpiik1">
+            <End Role="OrderTable" EntitySet="OrderTable" />
+            <End Role="OrderItems" EntitySet="OrderItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK8c7wrafr9i6wkaub9nr27dl4t" Association="Self.FK8c7wrafr9i6wkaub9nr27dl4t">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="Record" EntitySet="Record" />
+          </AssociationSet>
+          <AssociationSet Name="FK9hhgym8o8m5i85wlieyjwvpug" Association="Self.FK9hhgym8o8m5i85wlieyjwvpug">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="blog" EntitySet="blog" />
+          </AssociationSet>
+          <AssociationSet Name="FKd4uaxtvy9vnnb5quixu5c26oh" Association="Self.FKd4uaxtvy9vnnb5quixu5c26oh">
+            <End Role="Record" EntitySet="Record" />
+            <End Role="Record1" EntitySet="Record" />
+          </AssociationSet>
+          <AssociationSet Name="FKffn8hqunsjgi65f0qw357yk0k" Association="Self.FKffn8hqunsjgi65f0qw357yk0k">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="video" EntitySet="video" />
+          </AssociationSet>
+          <AssociationSet Name="FKkkpr6npm7r1s380g6ylvos8fp" Association="Self.FKkkpr6npm7r1s380g6ylvos8fp">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="comment" EntitySet="comment" />
+          </AssociationSet>
+          <AssociationSet Name="FKn65x1pact3dk3vs71s0rwneg4" Association="Self.FKn65x1pact3dk3vs71s0rwneg4">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="Record" EntitySet="Record" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="projectModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="Activity">
+          <Key>
+            <PropertyRef Name="activityid" />
+          </Key>
+          <Property Name="activityid" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="activityname" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="date" Type="DateTime" Precision="0" />
+        </EntityType>
+        <EntityType Name="Advertisement">
+          <Key>
+            <PropertyRef Name="advid" />
+          </Key>
+          <Property Name="advid" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="advcategory" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="advcount" Type="Int32" />
+          <Property Name="advdesc" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="advlength" Type="Int32" />
+          <Property Name="advsourcetype" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="advtitle" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="endTime" Type="DateTime" Precision="3" />
+          <Property Name="height" Type="Int32" />
+          <Property Name="owner" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="postTime" Type="DateTime" Precision="3" />
+          <Property Name="source" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="status" Type="Boolean" Nullable="false" />
+          <Property Name="width" Type="Int32" />
+          <Property Name="member" Type="Int32" />
+          <NavigationProperty Name="MemberBean" Relationship="Self.FK4q80l9hpkq79yk5xk4n2kw3kb" FromRole="Advertisement" ToRole="MemberBean" />
+        </EntityType>
+        <EntityType Name="article">
+          <Key>
+            <PropertyRef Name="articleid" />
+          </Key>
+          <Property Name="articleid" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="gender" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="age" Type="Int32" />
+          <Property Name="status" Type="Int32" />
+          <Property Name="time" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="reflection" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Attendance">
+          <Key>
+            <PropertyRef Name="AId" />
+          </Key>
+          <Property Name="AId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="EventID" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="Mailaddress" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="MemberID" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Pax" Type="Int32" />
+          <Property Name="Phone" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="event_eventid" Type="Int32" />
+          <Property Name="member_id" Type="Int32" />
+          <NavigationProperty Name="MemberBean" Relationship="Self.FK3svx4semyos2gq7cmxulp20g9" FromRole="Attendance" ToRole="MemberBean" />
+        </EntityType>
+        <EntityType Name="blog">
+          <Key>
+            <PropertyRef Name="blogId" />
+          </Key>
+          <Property Name="blogId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="blogCategory" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="commentTime" Type="DateTime" Precision="0" />
+          <Property Name="fixedtime" Type="DateTime" Precision="0" />
+          <Property Name="identify" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="picture" Type="Int32" />
+          <Property Name="reflection" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="status" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="thumbs" Type="Int32" />
+          <Property Name="title" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="views" Type="Int32" />
+          <Property Name="member" Type="Int32" />
+          <NavigationProperty Name="MemberBean" Relationship="Self.FK9hhgym8o8m5i85wlieyjwvpug" FromRole="blog" ToRole="MemberBean" />
+        </EntityType>
+        <EntityType Name="Collect">
+          <Key>
+            <PropertyRef Name="cid" />
+          </Key>
+          <Property Name="cid" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="mid" Type="Int32" />
+          <Property Name="pid" Type="Int32" />
+          <Property Name="bid" Type="Int32" />
+          <Property Name="vid" Type="Int32" />
+        </EntityType>
+        <EntityType Name="comment">
+          <Key>
+            <PropertyRef Name="commentId" />
+          </Key>
+          <Property Name="commentId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="commentTime" Type="DateTime" Precision="3" />
+          <Property Name="contentBox" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="editTime" Type="DateTime" Precision="3" />
+          <Property Name="keynumber" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="status" Type="Int32" />
+          <Property Name="type" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="member" Type="Int32" />
+          <Property Name="identify" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="MemberBean" Relationship="Self.FKkkpr6npm7r1s380g6ylvos8fp" FromRole="comment" ToRole="MemberBean" />
+        </EntityType>
+        <EntityType Name="Favorite">
+          <Key>
+            <PropertyRef Name="fid" />
+          </Key>
+          <Property Name="fid" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="mid" Type="Int32" />
+          <Property Name="pid" Type="Int32" />
+        </EntityType>
+        <EntityType Name="Image">
+          <Key>
+            <PropertyRef Name="imgid" />
+          </Key>
+          <Property Name="imgid" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="filename" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="filepath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="image1" Type="Binary" MaxLength="Max" FixedLength="false" />
+        </EntityType>
+        <EntityType Name="MemberBean">
+          <Key>
+            <PropertyRef Name="memberid" />
+          </Key>
+          <Property Name="memberid" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="account" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="address" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="birth" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="email" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="gender" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="password" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="phone" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="boss" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="iconid" Type="Int32" />
+          <Property Name="level" Type="Int32" />
+          <Property Name="introduce" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ckpower" Type="Boolean" />
+          <Property Name="registertime" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Advertisement" Relationship="Self.FK4q80l9hpkq79yk5xk4n2kw3kb" FromRole="MemberBean" ToRole="Advertisement" />
+          <NavigationProperty Name="Attendance" Relationship="Self.FK3svx4semyos2gq7cmxulp20g9" FromRole="MemberBean" ToRole="Attendance" />
+          <NavigationProperty Name="blog" Relationship="Self.FK9hhgym8o8m5i85wlieyjwvpug" FromRole="MemberBean" ToRole="blog" />
+          <NavigationProperty Name="comment" Relationship="Self.FKkkpr6npm7r1s380g6ylvos8fp" FromRole="MemberBean" ToRole="comment" />
+          <NavigationProperty Name="Record" Relationship="Self.FK8c7wrafr9i6wkaub9nr27dl4t" FromRole="MemberBean" ToRole="Record" />
+          <NavigationProperty Name="video" Relationship="Self.FKffn8hqunsjgi65f0qw357yk0k" FromRole="MemberBean" ToRole="video" />
+          <NavigationProperty Name="Record1" Relationship="Self.FKn65x1pact3dk3vs71s0rwneg4" FromRole="MemberBean" ToRole="Record" />
+        </EntityType>
+        <EntityType Name="OrderItems">
+          <Key>
+            <PropertyRef Name="seqno" />
+          </Key>
+          <Property Name="seqno" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="productName" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="productNo" Type="Int32" />
+          <Property Name="productPrice" Type="Double" />
+          <Property Name="quantity" Type="Int32" />
+          <Property Name="fkOrderNo" Type="Int32" />
+          <Property Name="productImg" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="brandName" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="brandNo" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="productSeries" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="OrderTable" Relationship="Self.FK7c0xp9ttwyf42kqs4lvkpiik1" FromRole="OrderItems" ToRole="OrderTable" />
+        </EntityType>
+        <EntityType Name="OrderTable">
+          <Key>
+            <PropertyRef Name="orderNo" />
+          </Key>
+          <Property Name="orderNo" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="customerId" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="orderDate" Type="DateTime" Precision="7" />
+          <Property Name="status" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="totalAmount" Type="Double" />
+          <NavigationProperty Name="OrderItems" Relationship="Self.FK7c0xp9ttwyf42kqs4lvkpiik1" FromRole="OrderTable" ToRole="OrderItems" />
+        </EntityType>
+        <EntityType Name="Product">
+          <Key>
+            <PropertyRef Name="productno" />
+          </Key>
+          <Property Name="brandno" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="brandname" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="producttype" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="productno" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="productname" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="productseries" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="productcategory" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="skintype" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="productprice" Type="Int32" />
+          <Property Name="imagepath" Type="Int32" />
+          <Property Name="identify" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="productstatus" Type="Int32" />
+          <Property Name="status" Type="Int32" />
+          <Property Name="stock" Type="Int32" />
+        </EntityType>
+        <EntityType Name="Record">
+          <Key>
+            <PropertyRef Name="recordid" />
+          </Key>
+          <Property Name="recordid" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="member_id" Type="Int32" />
+          <Property Name="recorddesc" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="event" Type="Int32" />
+          <Property Name="member" Type="Int32" />
+          <NavigationProperty Name="MemberBean" Relationship="Self.FK8c7wrafr9i6wkaub9nr27dl4t" FromRole="Record" ToRole="MemberBean" />
+          <NavigationProperty Name="MemberBean1" Relationship="Self.FKn65x1pact3dk3vs71s0rwneg4" FromRole="Record" ToRole="MemberBean" />
+          <NavigationProperty Name="Record1" Relationship="Self.FKd4uaxtvy9vnnb5quixu5c26oh" FromRole="Record" ToRole="Record1" />
+          <NavigationProperty Name="Record2" Relationship="Self.FKd4uaxtvy9vnnb5quixu5c26oh" FromRole="Record1" ToRole="Record" />
+        </EntityType>
+        <EntityType Name="video">
+          <Key>
+            <PropertyRef Name="videoId" />
+          </Key>
+          <Property Name="videoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="commentTime" Type="DateTime" Precision="0" />
+          <Property Name="fixdTime" Type="DateTime" Precision="0" />
+          <Property Name="status" Type="Int32" />
+          <Property Name="title" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="url" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="video1" Type="Binary" MaxLength="Max" FixedLength="false" />
+          <Property Name="member" Type="Int32" />
+          <Property Name="coverUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="viewCount" Type="Int32" />
+          <Property Name="thumbsup" Type="Int32" />
+          <Property Name="thumbsdown" Type="Int32" />
+          <Property Name="category" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="fixedTime" Type="DateTime" Precision="0" />
+          <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="MemberBean" Relationship="Self.FKffn8hqunsjgi65f0qw357yk0k" FromRole="video" ToRole="MemberBean" />
+        </EntityType>
+        <Association Name="FK4q80l9hpkq79yk5xk4n2kw3kb">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="Advertisement" Type="Self.Advertisement" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="Advertisement">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK3svx4semyos2gq7cmxulp20g9">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="Attendance" Type="Self.Attendance" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="Attendance">
+              <PropertyRef Name="member_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK9hhgym8o8m5i85wlieyjwvpug">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="blog" Type="Self.blog" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="blog">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FKkkpr6npm7r1s380g6ylvos8fp">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="comment" Type="Self.comment" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="comment">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK8c7wrafr9i6wkaub9nr27dl4t">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="Record" Type="Self.Record" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="Record">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FKffn8hqunsjgi65f0qw357yk0k">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="video" Type="Self.video" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="video">
+              <PropertyRef Name="member" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FKn65x1pact3dk3vs71s0rwneg4">
+          <End Role="MemberBean" Type="Self.MemberBean" Multiplicity="0..1" />
+          <End Role="Record" Type="Self.Record" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MemberBean">
+              <PropertyRef Name="memberid" />
+            </Principal>
+            <Dependent Role="Record">
+              <PropertyRef Name="member_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK7c0xp9ttwyf42kqs4lvkpiik1">
+          <End Role="OrderTable" Type="Self.OrderTable" Multiplicity="0..1" />
+          <End Role="OrderItems" Type="Self.OrderItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="OrderTable">
+              <PropertyRef Name="orderNo" />
+            </Principal>
+            <Dependent Role="OrderItems">
+              <PropertyRef Name="fkOrderNo" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FKd4uaxtvy9vnnb5quixu5c26oh">
+          <End Role="Record" Type="Self.Record" Multiplicity="1" />
+          <End Role="Record1" Type="Self.Record" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="Record">
+              <PropertyRef Name="recordid" />
+            </Principal>
+            <Dependent Role="Record1">
+              <PropertyRef Name="recordid" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="projectEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Activity" EntityType="Self.Activity" />
+          <EntitySet Name="Advertisement" EntityType="Self.Advertisement" />
+          <EntitySet Name="article" EntityType="Self.article" />
+          <EntitySet Name="Attendance" EntityType="Self.Attendance" />
+          <EntitySet Name="blog" EntityType="Self.blog" />
+          <EntitySet Name="Collect" EntityType="Self.Collect" />
+          <EntitySet Name="comment" EntityType="Self.comment" />
+          <EntitySet Name="Favorite" EntityType="Self.Favorite" />
+          <EntitySet Name="Image" EntityType="Self.Image" />
+          <EntitySet Name="MemberBean" EntityType="Self.MemberBean" />
+          <EntitySet Name="OrderItems" EntityType="Self.OrderItems" />
+          <EntitySet Name="OrderTable" EntityType="Self.OrderTable" />
+          <EntitySet Name="Product" EntityType="Self.Product" />
+          <EntitySet Name="Record" EntityType="Self.Record" />
+          <EntitySet Name="video" EntityType="Self.video" />
+          <AssociationSet Name="FK4q80l9hpkq79yk5xk4n2kw3kb" Association="Self.FK4q80l9hpkq79yk5xk4n2kw3kb">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="Advertisement" EntitySet="Advertisement" />
+          </AssociationSet>
+          <AssociationSet Name="FK3svx4semyos2gq7cmxulp20g9" Association="Self.FK3svx4semyos2gq7cmxulp20g9">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="Attendance" EntitySet="Attendance" />
+          </AssociationSet>
+          <AssociationSet Name="FK9hhgym8o8m5i85wlieyjwvpug" Association="Self.FK9hhgym8o8m5i85wlieyjwvpug">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="blog" EntitySet="blog" />
+          </AssociationSet>
+          <AssociationSet Name="FKkkpr6npm7r1s380g6ylvos8fp" Association="Self.FKkkpr6npm7r1s380g6ylvos8fp">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="comment" EntitySet="comment" />
+          </AssociationSet>
+          <AssociationSet Name="FK8c7wrafr9i6wkaub9nr27dl4t" Association="Self.FK8c7wrafr9i6wkaub9nr27dl4t">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="Record" EntitySet="Record" />
+          </AssociationSet>
+          <AssociationSet Name="FKffn8hqunsjgi65f0qw357yk0k" Association="Self.FKffn8hqunsjgi65f0qw357yk0k">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="video" EntitySet="video" />
+          </AssociationSet>
+          <AssociationSet Name="FKn65x1pact3dk3vs71s0rwneg4" Association="Self.FKn65x1pact3dk3vs71s0rwneg4">
+            <End Role="MemberBean" EntitySet="MemberBean" />
+            <End Role="Record" EntitySet="Record" />
+          </AssociationSet>
+          <AssociationSet Name="FK7c0xp9ttwyf42kqs4lvkpiik1" Association="Self.FK7c0xp9ttwyf42kqs4lvkpiik1">
+            <End Role="OrderTable" EntitySet="OrderTable" />
+            <End Role="OrderItems" EntitySet="OrderItems" />
+          </AssociationSet>
+          <AssociationSet Name="FKd4uaxtvy9vnnb5quixu5c26oh" Association="Self.FKd4uaxtvy9vnnb5quixu5c26oh">
+            <End Role="Record" EntitySet="Record" />
+            <End Role="Record1" EntitySet="Record" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="projectModelStoreContainer" CdmEntityContainer="projectEntities">
+          <EntitySetMapping Name="Activity">
+            <EntityTypeMapping TypeName="projectModel.Activity">
+              <MappingFragment StoreEntitySet="Activity">
+                <ScalarProperty Name="activityid" ColumnName="activityid" />
+                <ScalarProperty Name="activityname" ColumnName="activityname" />
+                <ScalarProperty Name="date" ColumnName="date" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Advertisement">
+            <EntityTypeMapping TypeName="projectModel.Advertisement">
+              <MappingFragment StoreEntitySet="Advertisement">
+                <ScalarProperty Name="advid" ColumnName="advid" />
+                <ScalarProperty Name="advcategory" ColumnName="advcategory" />
+                <ScalarProperty Name="advcount" ColumnName="advcount" />
+                <ScalarProperty Name="advdesc" ColumnName="advdesc" />
+                <ScalarProperty Name="advlength" ColumnName="advlength" />
+                <ScalarProperty Name="advsourcetype" ColumnName="advsourcetype" />
+                <ScalarProperty Name="advtitle" ColumnName="advtitle" />
+                <ScalarProperty Name="endTime" ColumnName="endTime" />
+                <ScalarProperty Name="height" ColumnName="height" />
+                <ScalarProperty Name="owner" ColumnName="owner" />
+                <ScalarProperty Name="postTime" ColumnName="postTime" />
+                <ScalarProperty Name="source" ColumnName="source" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="width" ColumnName="width" />
+                <ScalarProperty Name="member" ColumnName="member" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="article">
+            <EntityTypeMapping TypeName="projectModel.article">
+              <MappingFragment StoreEntitySet="article">
+                <ScalarProperty Name="articleid" ColumnName="articleid" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="gender" ColumnName="gender" />
+                <ScalarProperty Name="age" ColumnName="age" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="time" ColumnName="time" />
+                <ScalarProperty Name="reflection" ColumnName="reflection" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Attendance">
+            <EntityTypeMapping TypeName="projectModel.Attendance">
+              <MappingFragment StoreEntitySet="Attendance">
+                <ScalarProperty Name="AId" ColumnName="AId" />
+                <ScalarProperty Name="EventID" ColumnName="EventID" />
+                <ScalarProperty Name="Mailaddress" ColumnName="Mailaddress" />
+                <ScalarProperty Name="MemberID" ColumnName="MemberID" />
+                <ScalarProperty Name="Pax" ColumnName="Pax" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="event_eventid" ColumnName="event_eventid" />
+                <ScalarProperty Name="member_id" ColumnName="member_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="blog">
+            <EntityTypeMapping TypeName="projectModel.blog">
+              <MappingFragment StoreEntitySet="blog">
+                <ScalarProperty Name="blogId" ColumnName="blogId" />
+                <ScalarProperty Name="blogCategory" ColumnName="blogCategory" />
+                <ScalarProperty Name="commentTime" ColumnName="commentTime" />
+                <ScalarProperty Name="fixedtime" ColumnName="fixedtime" />
+                <ScalarProperty Name="identify" ColumnName="identify" />
+                <ScalarProperty Name="picture" ColumnName="picture" />
+                <ScalarProperty Name="reflection" ColumnName="reflection" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="thumbs" ColumnName="thumbs" />
+                <ScalarProperty Name="title" ColumnName="title" />
+                <ScalarProperty Name="views" ColumnName="views" />
+                <ScalarProperty Name="member" ColumnName="member" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Collect">
+            <EntityTypeMapping TypeName="projectModel.Collect">
+              <MappingFragment StoreEntitySet="Collect">
+                <ScalarProperty Name="cid" ColumnName="cid" />
+                <ScalarProperty Name="mid" ColumnName="mid" />
+                <ScalarProperty Name="pid" ColumnName="pid" />
+                <ScalarProperty Name="bid" ColumnName="bid" />
+                <ScalarProperty Name="vid" ColumnName="vid" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="comment">
+            <EntityTypeMapping TypeName="projectModel.comment">
+              <MappingFragment StoreEntitySet="comment">
+                <ScalarProperty Name="commentId" ColumnName="commentId" />
+                <ScalarProperty Name="commentTime" ColumnName="commentTime" />
+                <ScalarProperty Name="contentBox" ColumnName="contentBox" />
+                <ScalarProperty Name="editTime" ColumnName="editTime" />
+                <ScalarProperty Name="keynumber" ColumnName="keynumber" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="type" ColumnName="type" />
+                <ScalarProperty Name="member" ColumnName="member" />
+                <ScalarProperty Name="identify" ColumnName="identify" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Favorite">
+            <EntityTypeMapping TypeName="projectModel.Favorite">
+              <MappingFragment StoreEntitySet="Favorite">
+                <ScalarProperty Name="fid" ColumnName="fid" />
+                <ScalarProperty Name="mid" ColumnName="mid" />
+                <ScalarProperty Name="pid" ColumnName="pid" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Image">
+            <EntityTypeMapping TypeName="projectModel.Image">
+              <MappingFragment StoreEntitySet="Image">
+                <ScalarProperty Name="imgid" ColumnName="imgid" />
+                <ScalarProperty Name="filename" ColumnName="filename" />
+                <ScalarProperty Name="filepath" ColumnName="filepath" />
+                <ScalarProperty Name="image1" ColumnName="image" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MemberBean">
+            <EntityTypeMapping TypeName="projectModel.MemberBean">
+              <MappingFragment StoreEntitySet="MemberBean">
+                <ScalarProperty Name="memberid" ColumnName="memberid" />
+                <ScalarProperty Name="account" ColumnName="account" />
+                <ScalarProperty Name="address" ColumnName="address" />
+                <ScalarProperty Name="birth" ColumnName="birth" />
+                <ScalarProperty Name="email" ColumnName="email" />
+                <ScalarProperty Name="gender" ColumnName="gender" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="password" ColumnName="password" />
+                <ScalarProperty Name="phone" ColumnName="phone" />
+                <ScalarProperty Name="boss" ColumnName="boss" />
+                <ScalarProperty Name="iconid" ColumnName="iconid" />
+                <ScalarProperty Name="level" ColumnName="level" />
+                <ScalarProperty Name="introduce" ColumnName="introduce" />
+                <ScalarProperty Name="ckpower" ColumnName="ckpower" />
+                <ScalarProperty Name="registertime" ColumnName="registertime" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="OrderItems">
+            <EntityTypeMapping TypeName="projectModel.OrderItems">
+              <MappingFragment StoreEntitySet="OrderItems">
+                <ScalarProperty Name="seqno" ColumnName="seqno" />
+                <ScalarProperty Name="productName" ColumnName="productName" />
+                <ScalarProperty Name="productNo" ColumnName="productNo" />
+                <ScalarProperty Name="productPrice" ColumnName="productPrice" />
+                <ScalarProperty Name="quantity" ColumnName="quantity" />
+                <ScalarProperty Name="fkOrderNo" ColumnName="fkOrderNo" />
+                <ScalarProperty Name="productImg" ColumnName="productImg" />
+                <ScalarProperty Name="brandName" ColumnName="brandName" />
+                <ScalarProperty Name="brandNo" ColumnName="brandNo" />
+                <ScalarProperty Name="productSeries" ColumnName="productSeries" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="OrderTable">
+            <EntityTypeMapping TypeName="projectModel.OrderTable">
+              <MappingFragment StoreEntitySet="OrderTable">
+                <ScalarProperty Name="orderNo" ColumnName="orderNo" />
+                <ScalarProperty Name="customerId" ColumnName="customerId" />
+                <ScalarProperty Name="orderDate" ColumnName="orderDate" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="totalAmount" ColumnName="totalAmount" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Product">
+            <EntityTypeMapping TypeName="projectModel.Product">
+              <MappingFragment StoreEntitySet="Product">
+                <ScalarProperty Name="brandno" ColumnName="brandno" />
+                <ScalarProperty Name="brandname" ColumnName="brandname" />
+                <ScalarProperty Name="producttype" ColumnName="producttype" />
+                <ScalarProperty Name="productno" ColumnName="productno" />
+                <ScalarProperty Name="productname" ColumnName="productname" />
+                <ScalarProperty Name="productseries" ColumnName="productseries" />
+                <ScalarProperty Name="productcategory" ColumnName="productcategory" />
+                <ScalarProperty Name="skintype" ColumnName="skintype" />
+                <ScalarProperty Name="productprice" ColumnName="productprice" />
+                <ScalarProperty Name="imagepath" ColumnName="imagepath" />
+                <ScalarProperty Name="identify" ColumnName="identify" />
+                <ScalarProperty Name="productstatus" ColumnName="productstatus" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="stock" ColumnName="stock" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Record">
+            <EntityTypeMapping TypeName="projectModel.Record">
+              <MappingFragment StoreEntitySet="Record">
+                <ScalarProperty Name="recordid" ColumnName="recordid" />
+                <ScalarProperty Name="member_id" ColumnName="member_id" />
+                <ScalarProperty Name="recorddesc" ColumnName="recorddesc" />
+                <ScalarProperty Name="event" ColumnName="event" />
+                <ScalarProperty Name="member" ColumnName="member" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="video">
+            <EntityTypeMapping TypeName="projectModel.video">
+              <MappingFragment StoreEntitySet="video">
+                <ScalarProperty Name="videoId" ColumnName="videoId" />
+                <ScalarProperty Name="commentTime" ColumnName="commentTime" />
+                <ScalarProperty Name="fixdTime" ColumnName="fixdTime" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="title" ColumnName="title" />
+                <ScalarProperty Name="url" ColumnName="url" />
+                <ScalarProperty Name="video1" ColumnName="video" />
+                <ScalarProperty Name="member" ColumnName="member" />
+                <ScalarProperty Name="coverUrl" ColumnName="coverUrl" />
+                <ScalarProperty Name="viewCount" ColumnName="viewCount" />
+                <ScalarProperty Name="thumbsup" ColumnName="thumbsup" />
+                <ScalarProperty Name="thumbsdown" ColumnName="thumbsdown" />
+                <ScalarProperty Name="category" ColumnName="category" />
+                <ScalarProperty Name="fixedTime" ColumnName="fixedTime" />
+                <ScalarProperty Name="description" ColumnName="description" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="無" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

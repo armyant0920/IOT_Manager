@@ -1,0 +1,122 @@
+﻿@model Csharp_MVC_WebSite.Models.ViewModel.PersonalVM
+
+@{
+
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Perswonal</title>
+</head>
+<body>
+    <div>
+        <h4>PersonalVM</h4>
+        <hr />
+        <dl class="dl-horizontal">
+
+            <p>
+                <img src="~/Content/noImage.jpg" alt="show usericon" class="user-icon">
+                <br />
+                @Html.LabelFor(model => Model.Member.memberid): @Model.Member.memberid<br />
+                @Html.LabelFor(model => Model.Member.account) : @Model.Member.account<br />
+                @Html.LabelFor(model => Model.Member.name)    : @Model.Member.name<br />
+                @Html.LabelFor(model => Model.Member.email)   : @Model.Member.email<br />
+                @Html.LabelFor(model => Model.Member.gender)  : @Model.Member.gender<br />
+            </p>
+        </dl>
+        <hr />
+
+        <dl class="dl-horizontal">
+            <p>
+                <table class="table">
+                    <tr>
+                        <th>
+                            報名編號
+                        </th>
+
+                        <th>
+                            活動編號
+                        </th>
+                    </tr>
+
+                    @foreach (var att in Model.attendances)
+                    {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(item => att.AId)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(item => att.event_eventid)
+                            </td>
+                        </tr>
+
+                    }
+                </table>
+            </p>
+        </dl>
+        <hr />
+
+
+
+        <dl class="dl-horizontal">
+            <p>
+                <table class="table">
+                    <tr>
+                        <th>
+                            部落格ID
+                        </th>
+
+                        <th>
+                            分類
+                        </th>
+
+                        <th>
+                            標題
+                        </th>
+
+                        <th>
+                            觀看數
+                        </th>
+                    </tr>
+
+                    @foreach (var blog in Model.blogs)
+                    {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(item => blog.blogId)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(item => blog.blogCategory)
+
+                            </td>
+                            <td>
+                                @Html.DisplayFor(item => blog.title)
+
+                            </td>
+                            <td>
+                                @Html.DisplayFor(item => blog.views)
+
+                            </td>
+                        </tr>
+
+                    }
+                </table>
+            </p>
+        </dl>
+        <hr />
+
+
+
+
+
+
+    </div>
+    <p>
+        @Html.ActionLink("Edit", "Edit", new { /* id = Model.PrimaryKey */ }) |
+        @Html.ActionLink("Back to List", "Index")
+    </p>
+</body>
+</html>

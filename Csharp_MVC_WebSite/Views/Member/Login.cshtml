@@ -1,0 +1,52 @@
+﻿
+@{
+    ViewBag.Title = "Login";
+}
+
+<h2>Login</h2>
+@using (Html.BeginForm())
+{
+
+
+    <div class="form-group">
+        @{
+            if (!string.IsNullOrEmpty(ViewBag.error))
+            {
+                <h1>@ViewBag.error</h1>
+            }
+
+        }
+
+        <label>帳號</label>
+        <input type="text" name="account" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>密碼</label>
+        <input type="text" name="pwd" class="form-control" required />
+    </div>
+
+    <div>
+        <input type="submit" value="登入" class="btn btn-primary" />
+    </div>
+
+    <p class="text-danger">
+        @ViewBag.ErrorMessage
+    </p>
+}
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<div id="g_id_onload"
+     data-client_id="945530003018-h83u05nhm329bvo7i1gglgoq1gns9ril.apps.googleusercontent.com"
+     data-login_uri="https://sunbird-special-werewolf.ngrok-free.app/CsharpMVC/Home/GoogleLogin"
+     data-auto_prompt="false">
+</div>
+<div class="g_id_signin"
+     data-type="standard"
+     data-size="large"
+     data-theme="outline"
+     data-text="sign_in_with"
+     data-shape="rectangular"
+     data-logo_alignment="left">
+</div>
+

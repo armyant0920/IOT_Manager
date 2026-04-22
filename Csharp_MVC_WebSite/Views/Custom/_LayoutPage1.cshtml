@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    @Styles.Render("~/Content/css")
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+        <div class="container">
+            @Html.ActionLink("Custom", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="切換導覽" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                <ul class="navbar-nav flex-grow-1">
+                    <li>@Html.ActionLink("首頁", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("IoT 設備", "Index", "devices", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("會員管理", "Details", "Member", new { area = "" }, new { @class = "nav-link" })</li>
+
+                </ul>
+                <div style="color:white">
+                    @{
+
+                        //var user = Session["User"];
+                        if (User.Identity.IsAuthenticated)//user != null
+                        {
+                            @*<h1>@user LOGUT</h1>*@
+                            <h1>@User.Identity.Name</h1>
+                            @Html.ActionLink("登出", "LogOut", "Member")
+                        }
+                        else
+                        {
+                            @Html.ActionLink("登入", "Login", "Member")
+
+                            @*<h1>LOGIN</h1>*@
+                        }
+                    }
+
+
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+
+
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - myfooter</p>
+        </footer>
+    </div>
+</body>
+</html>

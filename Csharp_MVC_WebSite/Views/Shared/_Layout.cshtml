@@ -1,0 +1,110 @@
+﻿@*@model Csharp_MVC_WebSite.Models.MemberBean*@
+@*@model Csharp_MVC_WebSite.Models.ViewModel.PersonalVM*@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - 我的 ASP.NET 應用程式</title>
+    @Styles.Render("~/Content/css")
+
+    @Scripts.Render("~/bundles/modernizr")
+    @*將Jquery移到header,否則會有載入先後順序問題,造成使用Jquery的語法失效*@
+    @Scripts.Render("~/bundles/jquery")
+    <link rel="stylesheet" type="text/css" href="~/Custom/CSS/Common.css" />
+    <script src="~/scripts/jquery.signalr-2.4.3.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    @*引入bootstrap*@
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    @*<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />*@
+</head>
+<body>
+    @*<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>*@
+    @*<script>
+            @{
+                //var account = HttpContext.Current.User.Identity.Name;
+                Csharp_MVC_WebSite.Models.MemberBean member=null;
+                if (Session["member"] != null) {
+                    member = (Csharp_MVC_WebSite.Models.MemberBean)Session["member"];
+                }
+
+
+            }
+
+        </script>*@
+
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+        <div class="container">
+            @Html.ActionLink(Resources.Resource.lb_hello, "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="切換導覽" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                <ul class="navbar-nav flex-grow-1">
+                    <li>@Html.ActionLink("首頁", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("關於", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("IoT 設備", "Index", "devices", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("會員管理", "Details", "Member", new { area = "" }, new { @class = "nav-link" })</li>
+
+                </ul>
+                <div>
+
+
+
+                </div>
+                <div style="color:white">
+                    @{
+
+                        //var user = Session["User"];
+                        if (User.Identity.IsAuthenticated)//user != null
+                        {
+                            @*<h1>@user LOGUT</h1>*@
+
+                            @Html.ActionLink(User.Identity.Name, "Personal", "Member")
+
+                            @*<h1>@User.Identity.Name</h1>*@
+                            @Html.ActionLink("登出", "LogOut", "Member", null, new { id = "logoutLink" })
+                            <script>
+                                $(document).ready(function () {
+                                    $("#logoutLink").click(function (e) {
+                                        if (!confirm("LOGOUT?")) {
+                                            e.preventDefault();
+                                        }
+                                    });
+                                });
+
+                                //alert("first time enter");
+                                @{Session["enter"] = false;}
+                            </script>
+                        }
+                        else
+                        {
+                            @Html.ActionLink("登入", "Login", "Member")
+
+                            @*<h1>LOGIN</h1>*@
+                        }
+                    }
+
+
+                </div>
+
+            </div>
+        </div>
+    </nav>
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - 我的 ASP.NET 應用程式</p>
+        </footer>
+    </div>
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+    @*引入bootstrap*@
+    <script src="~/Scripts/bootstrap.min.js"></script>
+
+</body>
+</html>

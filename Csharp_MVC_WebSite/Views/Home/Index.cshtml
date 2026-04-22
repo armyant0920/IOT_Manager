@@ -1,0 +1,40 @@
+@{
+    ViewBag.Title = "IoT 管理系統";
+}
+
+<main>
+    <section class="row" aria-labelledby="iotTitle">
+        <h1 id="iotTitle">IoT 設備管理系統</h1>
+        <p class="lead">管理您的 IoT 設備，監控連線狀態與設定任務排程。</p>
+    </section>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">設備清單</h5>
+                    <p class="card-text">查看與管理所有已登錄的 IoT 設備，監控連線狀態。</p>
+                    @Html.ActionLink("前往設備清單", "Index", "devices", null, new { @class = "btn btn-primary" })
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">新增設備</h5>
+                    <p class="card-text">手動新增 IoT 設備（設備也可透過 ACK 端點自動登錄）。</p>
+                    @Html.ActionLink("新增設備", "Create", "devices", null, new { @class = "btn btn-success" })
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">IoT 設備總覽</h5>
+                    <p class="card-text">查看 IoT 設備狀態總覽頁面。</p>
+                    @Html.ActionLink("IoT 總覽", "Devices", "IOT", null, new { @class = "btn btn-info" })
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

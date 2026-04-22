@@ -1,0 +1,12 @@
+﻿
+/* 输入元素的外观 */
+.readonly-input {
+    display: inline-block;
+    border: 1px solid #ccc; /* 边框样式 */
+    padding: 5px; /* 内边距 */
+    border-radius: 4px; /* 圆角 */
+    background-color: #f8f8f8; /* 背景色 */
+    color: #333; /* 文本颜色 */
+    font-size: 14px; /* 字体大小 */
+}
+

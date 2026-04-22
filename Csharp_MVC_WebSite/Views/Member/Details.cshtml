@@ -1,0 +1,43 @@
+﻿
+@Model IEnumerable<Csharp_MVC_WebSite.Models.MemberBean>;
+@{
+    ViewBag.Title = "Details";
+
+}
+
+    <style>
+        .user-icon {
+            z-index: 0;
+            /*top: 8px;*/
+            width: 80px;
+            height: 80px;
+            border: solid 1px black;
+            border-radius: 100%;
+            background-color: chartreuse;
+            margin-right: 0%;
+
+            /*position: absolute;*/
+            float: left;
+        }
+
+        </style>
+
+<h2>Details</h2>
+
+<p>
+    @foreach (var member in Model)
+    {
+        <img src="~/Content/noImage.jpg" alt="show usericon" class="user-icon">
+        <label>會員ID:</label>@member.memberid <br />
+        <label>會員帳號:</label>@member.account <br />
+        <label>會員姓名:</label>@member.name <br />
+        <label>會員email:</label>@member.email <br />
+        <label>性別:</label>@member.gender<br />
+
+        <hr>
+    }
+    
+
+
+</p>
+
