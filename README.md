@@ -11,11 +11,10 @@
 |---|---|
 | `contract/` | 裝置合約：MQTT 主題、元件 schema、板子目錄（單一事實來源） |
 | `packages/core/` | 共用 TypeScript，瀏覽器與伺服器都用 |
-| `packages/server/` | 伺服器（Fastify）：API，之後加入 MQTT broker 與規則引擎 |
+| `packages/server/` | 伺服器（Fastify）：API、登入、內嵌 MQTT broker、SQLite；之後加入規則引擎 |
 | `packages/web/` | 網頁（Vue 3）：儀表板，之後加入接線畫布與模擬 |
 | `firmware/` | 通用韌體（PlatformIO，C++） |
 | `scripts/verify.sh` | 一鍵跑完所有檢查 |
-| `legacy/` | 舊的 ASP.NET MVC 專案，僅供參考，M1 完成後刪除 |
 
 ## 開發
 
@@ -35,4 +34,9 @@ pnpm verify       # 合約檢查、lint、型別、測試、建置、韌體主�
 docker compose up -d --build
 ```
 
-然後開 <http://localhost:3000>。
+然後開 <http://localhost:3000>。資料庫存在 Docker 的 `iot-data` 磁碟區，重建容器不會遺失。
+
+| 埠 | 用途 |
+|---|---|
+| 3000 | 網頁與 API |
+| 1883 | MQTT，板子連入用 |

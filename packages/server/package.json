@@ -6,20 +6,31 @@
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "build": "tsup",
+    "db:generate": "drizzle-kit generate",
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
     "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11.3.8",
     "@iot/core": "workspace:*",
+    "aedes": "^2.2.1",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2",
+    "drizzle-kit": "^0.31.11",
+    "mqtt": "^5.18.1",
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "ws": "^8.23.4"
   }
 }

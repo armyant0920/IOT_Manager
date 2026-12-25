@@ -1,0 +1,53 @@
+{
+  "type": "analog",
+  "title": "類比感測器",
+  "category": "sensor",
+  "description": "讀取輸出連續電壓的零件：土壤溼度、光敏電阻模組、可變電阻等。輸出電壓不可超過 3.3V。",
+  "pins": [
+    {
+      "role": "signal",
+      "title": "AO（類比輸出）",
+      "requires": [
+        "adc"
+      ]
+    }
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "intervalSec": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400,
+        "default": 30,
+        "title": "回報間隔（秒）"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "state": {
+    "type": "object",
+    "properties": {
+      "raw": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4095,
+        "title": "原始讀值"
+      },
+      "ratio": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "title": "比例（0 到 1）"
+      }
+    },
+    "required": [
+      "raw",
+      "ratio"
+    ],
+    "additionalProperties": false
+  },
+  "commands": {},
+  "events": {}
+}

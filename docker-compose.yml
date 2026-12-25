@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"   # 網頁與 API
-      # - "1883:1883" # MQTT（M1 起，供板子連入）
+      - "1883:1883"   # MQTT，供板子連入
     volumes:
       - iot-data:/data
 volumes:

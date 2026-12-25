@@ -1,0 +1,234 @@
+{
+  "id": "esp32-c3-supermini",
+  "title": "ESP32-C3 SuperMini",
+  "chip": "esp32c3",
+  "firmwareTarget": "esp32c3",
+  "description": "郵票大小的 ESP32-C3 板，左右各 8 支腳，USB-C 直接連到晶片，板上藍色 LED 接在 GPIO 8。",
+  "logicVoltage": 3.3,
+  "usbAt": "top",
+  "pins": [
+    {
+      "side": "left",
+      "index": 0,
+      "label": "5",
+      "kind": "gpio",
+      "gpio": 5,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 1,
+      "label": "6",
+      "kind": "gpio",
+      "gpio": 6,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 2,
+      "label": "7",
+      "kind": "gpio",
+      "gpio": 7,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 3,
+      "label": "8",
+      "kind": "gpio",
+      "gpio": 8,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping",
+        "onboard_led"
+      ],
+      "note": "開機時必須是高電位才能正常燒錄；板上的 LED 也接在這支腳。"
+    },
+    {
+      "side": "left",
+      "index": 4,
+      "label": "9",
+      "kind": "gpio",
+      "gpio": 9,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping"
+      ],
+      "note": "開機時這支腳若是低電位，板子會進入燒錄模式。板上的 BOOT 按鈕就是接這支腳。"
+    },
+    {
+      "side": "left",
+      "index": 5,
+      "label": "10",
+      "kind": "gpio",
+      "gpio": 10,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 6,
+      "label": "20",
+      "kind": "gpio",
+      "gpio": 20,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "uart0"
+      ],
+      "note": "序列埠輸入（RX）。"
+    },
+    {
+      "side": "left",
+      "index": 7,
+      "label": "21",
+      "kind": "gpio",
+      "gpio": 21,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "uart0"
+      ],
+      "note": "序列埠輸出（TX），開機時會送出訊息。"
+    },
+    {
+      "side": "right",
+      "index": 0,
+      "label": "5V",
+      "kind": "power_5v"
+    },
+    {
+      "side": "right",
+      "index": 1,
+      "label": "GND",
+      "kind": "ground"
+    },
+    {
+      "side": "right",
+      "index": 2,
+      "label": "3V3",
+      "kind": "power_3v3"
+    },
+    {
+      "side": "right",
+      "index": 3,
+      "label": "4",
+      "kind": "gpio",
+      "gpio": 4,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 4,
+      "label": "3",
+      "kind": "gpio",
+      "gpio": 3,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 5,
+      "label": "2",
+      "kind": "gpio",
+      "gpio": 2,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": [
+        "strapping"
+      ],
+      "note": "開機時這支腳必須是高電位，否則板子會開不了機。"
+    },
+    {
+      "side": "right",
+      "index": 6,
+      "label": "1",
+      "kind": "gpio",
+      "gpio": 1,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 7,
+      "label": "0",
+      "kind": "gpio",
+      "gpio": 0,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    }
+  ]
+}

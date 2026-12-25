@@ -1,0 +1,47 @@
+{
+  "flash": {
+    "severity": "error",
+    "title": "板上記憶體專用",
+    "explain": "這支腳已經接到板子自己的快閃記憶體，接任何東西都可能讓板子當機或開不了機，請換一支腳。"
+  },
+  "strapping": {
+    "severity": "warning",
+    "title": "開機設定腳",
+    "explain": "板子開機的瞬間會讀這支腳的電位來決定啟動方式。外接的零件如果在開機時把它拉高或拉低，可能造成開不了機或無法燒錄。能換腳就換；一定要用的話，請看這支腳的備註。"
+  },
+  "uart0": {
+    "severity": "warning",
+    "title": "序列埠（燒錄與除錯用）",
+    "explain": "這支腳是板子透過 USB 燒錄和印出訊息用的。接了零件可能造成燒錄失敗，或零件在開機時收到雜訊。"
+  },
+  "usb": {
+    "severity": "warning",
+    "title": "USB 訊號腳",
+    "explain": "這支腳連到板子的 USB。接了零件可能讓 USB 燒錄與序列監看失效。"
+  },
+  "psram": {
+    "severity": "warning",
+    "title": "部分模組的記憶體專用",
+    "explain": "有些版本的板子把這支腳用在外加的記憶體上，那種版本接了會當機。不確定版本的話請換一支腳。"
+  },
+  "input_only": {
+    "severity": "info",
+    "title": "只能輸入",
+    "explain": "這支腳只能讀取訊號，不能輸出，所以不能用來控制繼電器、LED、蜂鳴器等。"
+  },
+  "no_pull": {
+    "severity": "info",
+    "title": "沒有內建上拉電阻",
+    "explain": "這支腳沒有內建的上拉／下拉電阻。接按鈕或開關時要自己外加一顆電阻，不然讀到的值會亂跳。"
+  },
+  "adc2": {
+    "severity": "info",
+    "title": "WiFi 開啟時不能讀類比值",
+    "explain": "這支腳的類比讀取功能和 WiFi 共用同一組硬體，連上 WiFi 後就讀不到，所以不能接類比感測器；當一般數位腳用沒有問題。"
+  },
+  "onboard_led": {
+    "severity": "info",
+    "title": "接到板上的 LED",
+    "explain": "這支腳同時連著板子上的小燈，輸出時小燈會跟著亮滅，屬正常現象。"
+  }
+}

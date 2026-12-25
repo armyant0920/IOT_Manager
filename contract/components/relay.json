@@ -1,0 +1,67 @@
+{
+  "type": "relay",
+  "title": "繼電器",
+  "category": "actuator",
+  "description": "用板子的小電流訊號控制另一個電路的開與關，例如燈、風扇、水泵。請使用繼電器「模組」（有三支腳：VCC、GND、IN），不要直接接裸的繼電器。",
+  "pins": [
+    {
+      "role": "signal",
+      "title": "IN（訊號）",
+      "requires": [
+        "digital_out"
+      ]
+    }
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "activeLow": {
+        "type": "boolean",
+        "default": true,
+        "title": "低電位觸發",
+        "description": "大多數繼電器模組是訊號腳為低電位時吸合。若你的模組動作相反，請關閉此選項。"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "state": {
+    "type": "object",
+    "properties": {
+      "on": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "on"
+    ],
+    "additionalProperties": false
+  },
+  "commands": {
+    "set": {
+      "title": "開或關",
+      "args": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "toggle": {
+      "title": "切換",
+      "args": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  "events": {}
+}

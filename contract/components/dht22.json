@@ -1,0 +1,55 @@
+{
+  "type": "dht22",
+  "title": "溫溼度感測器 DHT22",
+  "category": "sensor",
+  "description": "量測空氣的溫度與溼度。請使用已焊好電阻的模組版本（三支腳：+、OUT、−）。",
+  "pins": [
+    {
+      "role": "data",
+      "title": "OUT（資料）",
+      "requires": [
+        "digital_in",
+        "digital_out"
+      ]
+    }
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "intervalSec": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 86400,
+        "default": 60,
+        "title": "回報間隔（秒）",
+        "description": "這顆感測器最快每 2 秒才能量一次。"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "state": {
+    "type": "object",
+    "properties": {
+      "temperature": {
+        "type": "number",
+        "minimum": -40,
+        "maximum": 80,
+        "title": "溫度（°C）"
+      },
+      "humidity": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "title": "溼度（%）"
+      }
+    },
+    "required": [
+      "temperature",
+      "humidity"
+    ],
+    "additionalProperties": false
+  },
+  "commands": {},
+  "events": {}
+}

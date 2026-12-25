@@ -1,0 +1,187 @@
+{
+  "status": {
+    "encoding": "text",
+    "values": [
+      "online",
+      "offline"
+    ],
+    "description": "純文字，不是 JSON。"
+  },
+  "hello": {
+    "encoding": "json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "firmware": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "chip": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "mac": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "configVersion": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "contractVersion",
+        "firmware",
+        "chip",
+        "components"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "config": {
+    "encoding": "json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "components": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,32}$"
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "pins": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 99
+                }
+              },
+              "options": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "pins"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "components"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "cmd": {
+    "encoding": "json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "args"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "state": {
+    "encoding": "json",
+    "description": "內容依元件類型而定，見 components/<type>.json 的 state。"
+  },
+  "event": {
+    "encoding": "json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    "description": "payload 依元件類型而定，見 components/<type>.json 的 events。"
+  },
+  "ota": {
+    "encoding": "json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      },
+      "required": [
+        "url",
+        "sha256",
+        "version"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

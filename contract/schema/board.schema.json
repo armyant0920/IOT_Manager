@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "板子定義",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "chip",
+    "firmwareTarget",
+    "description",
+    "logicVoltage",
+    "usbAt",
+    "pins"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,39}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "chip": {
+      "enum": [
+        "esp32",
+        "esp32s3",
+        "esp32c3"
+      ]
+    },
+    "firmwareTarget": {
+      "enum": [
+        "esp32",
+        "esp32s3",
+        "esp32c3"
+      ]
+    },
+    "logicVoltage": {
+      "enum": [
+        3.3,
+        5
+      ]
+    },
+    "usbAt": {
+      "enum": [
+        "top",
+        "bottom"
+      ],
+      "description": "俯視板子時 USB 孔朝上或朝下；index 0 是離 USB 最遠（usbAt=bottom）或最近（usbAt=top）的那支腳。"
+    },
+    "pins": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "side",
+              "index",
+              "label",
+              "kind",
+              "gpio",
+              "caps",
+              "flags"
+            ],
+            "properties": {
+              "side": {
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "kind": {
+                "const": "gpio"
+              },
+              "gpio": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99
+              },
+              "caps": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "digital_in",
+                    "digital_out",
+                    "adc",
+                    "pwm",
+                    "dac",
+                    "pullup"
+                  ]
+                }
+              },
+              "flags": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "side",
+              "index",
+              "label",
+              "kind"
+            ],
+            "properties": {
+              "side": {
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "kind": {
+                "enum": [
+                  "power_3v3",
+                  "power_5v",
+                  "ground",
+                  "reset"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

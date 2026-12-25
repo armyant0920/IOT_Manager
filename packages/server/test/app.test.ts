@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CONTRACT_VERSION } from '@iot/core';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
+import { createTestApp } from './helpers.js';
 
 describe('GET /api/health', () => {
   it('回報狀態與合約版本', async () => {
@@ -21,7 +22,7 @@ describe('未設定 WEB_DIST', () => {
     const app = await buildApp({ webDist: undefined });
     const res = await app.inject({ method: 'GET', url: '/nope' });
     expect(res.statusCode).toBe(404);
-    expect(res.json()).toEqual({ error: 'not_found' });
+    expect(res.json()).toMatchObject({ error: 'not_found' });
     await app.close();
   });
 });
@@ -44,12 +45,15 @@ describe('有設定 WEB_DIST', () => {
     await app.close();
   });
 
-  it('未知的 API 路徑仍回 404，不回 index.html', async () => {
-    const app = await buildApp({ webDist: dir });
-    const res = await app.inject({ method: 'GET', url: '/api/nope' });
-    expect(res.statusCode).toBe(404);
-    expect(res.json()).toEqual({ error: 'not_found' });
-    await app.close();
+  it('未知的 API 路徑不會回 index.html：未登入 401、登入後 404', async () => {
+    const t = await createTestApp({ webDist: dir });
+    const anonymous = await t.app.inject({ method: 'GET', url: '/api/nope' });
+    expect(anonymous.statusCode).toBe(401);
+    expect(anonymous.json()).toMatchObject({ error: 'unauthenticated' });
+    const loggedIn = await t.api('GET', '/api/nope');
+    expect(loggedIn.status).toBe(404);
+    expect(loggedIn.body).toMatchObject({ error: 'not_found' });
+    await t.close();
   });
 
   it('目錄不存在時啟動失敗', async () => {
@@ -59,10 +63,19 @@ describe('有設定 WEB_DIST', () => {
 
 describe('loadConfig', () => {
   it('有預設值', () => {
-    expect(loadConfig({})).toEqual({ host: '0.0.0.0', port: 3000, webDist: undefined });
+    expect(loadConfig({})).toEqual({
+      host: '0.0.0.0',
+      port: 3000,
+      webDist: undefined,
+      dbPath: 'data/iot-manager.db',
+      mqttPort: 1883,
+    });
+    expect(loadConfig({ DATA_DIR: '/data' }).dbPath).toBe('/data/iot-manager.db');
+    expect(loadConfig({ DB_PATH: '/x/y.db', DATA_DIR: '/data' }).dbPath).toBe('/x/y.db');
   });
   it('拒絕不合法的 PORT', () => {
     expect(() => loadConfig({ PORT: 'abc' })).toThrow();
     expect(() => loadConfig({ PORT: '70000' })).toThrow();
+    expect(() => loadConfig({ MQTT_PORT: '0' })).toThrow();
   });
 });

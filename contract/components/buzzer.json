@@ -1,0 +1,75 @@
+{
+  "type": "buzzer",
+  "title": "蜂鳴器",
+  "category": "actuator",
+  "description": "發出提示音。支援無源蜂鳴器（可變音高）與有源蜂鳴器模組（固定音高）。",
+  "pins": [
+    {
+      "role": "signal",
+      "title": "訊號",
+      "requires": [
+        "digital_out",
+        "pwm"
+      ]
+    }
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "active": {
+        "type": "boolean",
+        "default": false,
+        "title": "有源蜂鳴器",
+        "description": "有源蜂鳴器通電就會響，音高固定；無源蜂鳴器需要板子產生頻率才會響。"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "state": {
+    "type": "object",
+    "properties": {
+      "on": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "on"
+    ],
+    "additionalProperties": false
+  },
+  "commands": {
+    "beep": {
+      "title": "響一聲",
+      "args": {
+        "type": "object",
+        "properties": {
+          "durationMs": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 10000
+          },
+          "frequency": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "durationMs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stop": {
+      "title": "停止",
+      "args": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  "events": {}
+}

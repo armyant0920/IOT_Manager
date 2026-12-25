@@ -1,0 +1,622 @@
+{
+  "id": "esp32-s3-devkitc-1",
+  "title": "ESP32-S3-DevKitC-1",
+  "chip": "esp32s3",
+  "firmwareTarget": "esp32s3",
+  "description": "樂鑫官方 ESP32-S3 開發板與相容板，左右各 22 支腳，有兩個 USB 孔。",
+  "logicVoltage": 3.3,
+  "usbAt": "bottom",
+  "pins": [
+    {
+      "side": "left",
+      "index": 0,
+      "label": "3V3",
+      "kind": "power_3v3"
+    },
+    {
+      "side": "left",
+      "index": 1,
+      "label": "3V3",
+      "kind": "power_3v3"
+    },
+    {
+      "side": "left",
+      "index": 2,
+      "label": "RST",
+      "kind": "reset"
+    },
+    {
+      "side": "left",
+      "index": 3,
+      "label": "4",
+      "kind": "gpio",
+      "gpio": 4,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 4,
+      "label": "5",
+      "kind": "gpio",
+      "gpio": 5,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 5,
+      "label": "6",
+      "kind": "gpio",
+      "gpio": 6,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 6,
+      "label": "7",
+      "kind": "gpio",
+      "gpio": 7,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 7,
+      "label": "15",
+      "kind": "gpio",
+      "gpio": 15,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 8,
+      "label": "16",
+      "kind": "gpio",
+      "gpio": 16,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 9,
+      "label": "17",
+      "kind": "gpio",
+      "gpio": 17,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 10,
+      "label": "18",
+      "kind": "gpio",
+      "gpio": 18,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 11,
+      "label": "8",
+      "kind": "gpio",
+      "gpio": 8,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 12,
+      "label": "3",
+      "kind": "gpio",
+      "gpio": 3,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": [
+        "strapping"
+      ],
+      "note": "開機時用來選擇除錯介面的來源，建議不要接會固定拉高或拉低的零件。"
+    },
+    {
+      "side": "left",
+      "index": 13,
+      "label": "46",
+      "kind": "gpio",
+      "gpio": 46,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping"
+      ],
+      "note": "開機時必須是低電位，否則可能無法進入燒錄模式。"
+    },
+    {
+      "side": "left",
+      "index": 14,
+      "label": "9",
+      "kind": "gpio",
+      "gpio": 9,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 15,
+      "label": "10",
+      "kind": "gpio",
+      "gpio": 10,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 16,
+      "label": "11",
+      "kind": "gpio",
+      "gpio": 11,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 17,
+      "label": "12",
+      "kind": "gpio",
+      "gpio": 12,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 18,
+      "label": "13",
+      "kind": "gpio",
+      "gpio": 13,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 19,
+      "label": "14",
+      "kind": "gpio",
+      "gpio": 14,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 20,
+      "label": "5V",
+      "kind": "power_5v"
+    },
+    {
+      "side": "left",
+      "index": 21,
+      "label": "GND",
+      "kind": "ground"
+    },
+    {
+      "side": "right",
+      "index": 0,
+      "label": "GND",
+      "kind": "ground"
+    },
+    {
+      "side": "right",
+      "index": 1,
+      "label": "TX",
+      "kind": "gpio",
+      "gpio": 43,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "uart0"
+      ],
+      "note": "序列埠輸出（TX），開機時會送出訊息。"
+    },
+    {
+      "side": "right",
+      "index": 2,
+      "label": "RX",
+      "kind": "gpio",
+      "gpio": 44,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "uart0"
+      ],
+      "note": "序列埠輸入（RX）。"
+    },
+    {
+      "side": "right",
+      "index": 3,
+      "label": "1",
+      "kind": "gpio",
+      "gpio": 1,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 4,
+      "label": "2",
+      "kind": "gpio",
+      "gpio": 2,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 5,
+      "label": "42",
+      "kind": "gpio",
+      "gpio": 42,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 6,
+      "label": "41",
+      "kind": "gpio",
+      "gpio": 41,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 7,
+      "label": "40",
+      "kind": "gpio",
+      "gpio": 40,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 8,
+      "label": "39",
+      "kind": "gpio",
+      "gpio": 39,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 9,
+      "label": "38",
+      "kind": "gpio",
+      "gpio": 38,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 10,
+      "label": "37",
+      "kind": "gpio",
+      "gpio": 37,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "psram"
+      ]
+    },
+    {
+      "side": "right",
+      "index": 11,
+      "label": "36",
+      "kind": "gpio",
+      "gpio": 36,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "psram"
+      ]
+    },
+    {
+      "side": "right",
+      "index": 12,
+      "label": "35",
+      "kind": "gpio",
+      "gpio": 35,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "psram"
+      ]
+    },
+    {
+      "side": "right",
+      "index": 13,
+      "label": "0",
+      "kind": "gpio",
+      "gpio": 0,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping"
+      ],
+      "note": "開機時這支腳若是低電位，板子會進入燒錄模式。板上的 BOOT 按鈕就是接這支腳。"
+    },
+    {
+      "side": "right",
+      "index": 14,
+      "label": "45",
+      "kind": "gpio",
+      "gpio": 45,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping"
+      ],
+      "note": "開機時用來決定記憶體的供電電壓，接錯可能損壞模組。請避免使用。"
+    },
+    {
+      "side": "right",
+      "index": 15,
+      "label": "48",
+      "kind": "gpio",
+      "gpio": 48,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "onboard_led"
+      ],
+      "note": "板上的彩色 LED 接在這支腳（部分版本改接在 38）。"
+    },
+    {
+      "side": "right",
+      "index": 16,
+      "label": "47",
+      "kind": "gpio",
+      "gpio": 47,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 17,
+      "label": "21",
+      "kind": "gpio",
+      "gpio": 21,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 18,
+      "label": "20",
+      "kind": "gpio",
+      "gpio": 20,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2",
+        "usb"
+      ]
+    },
+    {
+      "side": "right",
+      "index": 19,
+      "label": "19",
+      "kind": "gpio",
+      "gpio": 19,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2",
+        "usb"
+      ]
+    },
+    {
+      "side": "right",
+      "index": 20,
+      "label": "GND",
+      "kind": "ground"
+    },
+    {
+      "side": "right",
+      "index": 21,
+      "label": "GND",
+      "kind": "ground"
+    }
+  ]
+}

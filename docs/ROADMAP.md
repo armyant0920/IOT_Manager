@@ -18,18 +18,29 @@
 
 ## M1 合約 + 平台核心
 
-- [ ] 元件 schema：relay、switch、dht22、analog、buzzer（`contract/components/`）
-- [ ] 板子目錄：ESP32-DevKitC（30/38 腳）、ESP32-S3-DevKitC、ESP32-C3（`contract/boards/`），含結構驗證
-- [ ] `packages/core`：元件與板子的型別、設定驗證
-- [ ] 資料庫（SQLite + Drizzle）與 migration
-- [ ] 登入（單一使用者起步）
-- [ ] 內嵌 MQTT broker（Aedes）、每台裝置獨立權杖、ACL（裝置只能碰自己的主題）
-- [ ] 裝置資料模型：設定屬於裝置紀錄而非硬體，執行方式（虛擬／實體）可切換（為 PLAN 第 5 節「從虛擬板到實體板」鋪路）
-- [ ] 裝置註冊、報到、上線／離線狀態
-- [ ] 下發設定、接收狀態與事件、下指令的 API
-- [ ] WebSocket 即時推播
-- [ ] 整合測試：測試用 MQTT 客戶端扮演裝置，走完 報到→收設定→回報狀態→收指令
-- [ ] 刪除 `legacy/`
+- [x] 元件定義：relay、switch、dht22、analog、buzzer（`contract/components/`）
+- [x] 板子目錄：ESP32-DevKitC（38 腳）、ESP32 DevKit V1（30 腳）、ESP32-S3-DevKitC-1、ESP32-C3-DevKitM-1、ESP32-C3 SuperMini（`contract/boards/`），含結構與一致性驗證
+- [x] `packages/core`：元件與板子的型別、設定驗證（白話錯誤訊息）、指令／狀態／事件驗證、MQTT 權限規則
+- [x] 資料庫（SQLite + Drizzle）與 migration
+- [x] 登入：首次設定建立管理者、cookie 連線階段、登入失敗鎖定
+- [x] 內嵌 MQTT broker（Aedes）、每台裝置獨立權杖、ACL（裝置只能碰自己的主題）
+- [x] 裝置資料模型：設定屬於裝置紀錄而非硬體，執行方式（虛擬／實體）可切換
+- [x] 裝置註冊、報到、上線／離線狀態
+- [x] 下發設定、接收狀態與事件、下指令的 API
+- [x] WebSocket 即時推播
+- [x] 整合測試：測試用 MQTT 客戶端扮演裝置，走完 報到→收設定→回報狀態→收指令
+- [x] 刪除 `legacy/`
+- [ ] GitHub Actions 三個 job 通過
+
+待人工驗收（不影響 M1 完成，M5 上實機時一併確認）：
+
+- 板子目錄的腳位資料是依官方文件與常見相容板整理的，尚未對照實體板。驗收方式：拿實體板對照
+  `contract/boards/<id>.json`，確認每一側由上到下的標示（`label`）與順序一致；相容板常有差異，不一致就新增一個板子檔。
+
+M1 的範圍說明：
+
+- 登入、裝置管理目前只有 API，操作畫面在 M2。
+- 虛擬板（`runtime: virtual`）在 M1 只是資料狀態；真正會動的虛擬裝置在 M2。
 
 ## M2 虛擬裝置 + 儀表板
 
@@ -58,3 +69,4 @@
 ## 變更紀錄
 
 - 2026-12-25：M0。TypeScript 釘在 6.x（工具鏈尚不支援 7）。
+- 2026-12-25：M1。設定格式定為 `{ id, type, pins: { 角色: GPIO }, options }`（PLAN 原先的示意是扁平的 `pin` 欄位；此格式在 M1 才首次發布，無相容問題）。MQTT 連線規定 clientId 必須等於裝置代號。舊的 MVC 專案已刪除，仍可從 git 歷史取回。

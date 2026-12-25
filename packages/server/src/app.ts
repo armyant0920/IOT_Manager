@@ -1,9 +1,17 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
-import { CONTRACT_VERSION } from '@iot/core';
+import fastifyWebsocket from '@fastify/websocket';
+import { BOARDS, COMPONENTS, CONTRACT_VERSION, PIN_FLAGS } from '@iot/core';
+import { AuthService, SESSION_COOKIE, SESSION_TTL_MS, type SessionUser } from './auth.js';
+import { startBroker, type Broker } from './broker.js';
 import type { ServerConfig } from './config.js';
+import { openDb } from './db/index.js';
+import { DeviceService } from './devices.js';
+import { ApiError } from './errors.js';
+import { Hub } from './hub.js';
 
 export interface HealthResponse {
   status: 'ok';
@@ -11,12 +19,91 @@ export interface HealthResponse {
   uptimeSec: number;
 }
 
-export async function buildApp(
-  config: Pick<ServerConfig, 'webDist'>,
-  opts: { logger?: boolean } = {},
-): Promise<FastifyInstance> {
+export type AppConfig = Partial<Pick<ServerConfig, 'webDist' | 'dbPath' | 'mqttPort' | 'host'>>;
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    broker: Broker;
+    devices: DeviceService;
+  }
+  interface FastifyRequest {
+    user: SessionUser | undefined;
+  }
+}
+
+/** 不需登入就能呼叫的 API。 */
+const PUBLIC_API = new Set(['/api/health', '/api/auth/status', '/api/auth/setup', '/api/auth/login', '/api/auth/logout']);
+
+const ID_PARAM = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,32}$' } as const;
+const credentialsBody = {
+  type: 'object',
+  required: ['username', 'password'],
+  additionalProperties: false,
+  properties: {
+    username: { type: 'string', minLength: 1, maxLength: 64 },
+    password: { type: 'string', minLength: 8, maxLength: 256 },
+  },
+} as const;
+
+export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ?? false });
   const startedAt = Date.now();
+
+  const dbHandle = openDb(config.dbPath ?? ':memory:');
+  const hub = new Hub();
+  const auth = new AuthService(dbHandle.db);
+  const devices = new DeviceService(dbHandle.db, hub);
+  const broker = await startBroker(devices, {
+    host: config.host ?? '127.0.0.1',
+    port: config.mqttPort ?? null,
+    log: app.log,
+  });
+  await devices.attach(broker);
+  app.decorate('broker', broker);
+  app.decorate('devices', devices);
+  app.addHook('onClose', async () => {
+    await broker.close();
+    dbHandle.close();
+  });
+
+  await app.register(fastifyCookie);
+  await app.register(fastifyWebsocket);
+
+  app.setErrorHandler((err: unknown, _req, reply) => {
+    if (err instanceof ApiError) {
+      return reply.code(err.statusCode).send({ error: err.code, message: err.message, issues: err.issues });
+    }
+    if (err instanceof Error && 'validation' in err) {
+      return reply.code(400).send({ error: 'bad_request', message: `請求內容不正確：${err.message}` });
+    }
+    const status = typeof err === 'object' && err !== null && 'statusCode' in err ? Number(err.statusCode) : 500;
+    if (status >= 400 && status < 500) {
+      return reply.code(status).send({ error: 'bad_request', message: '請求內容不正確。' });
+    }
+    app.log.error(err);
+    return reply.code(500).send({ error: 'internal', message: '伺服器發生錯誤。' });
+  });
+
+  app.decorateRequest('user', undefined);
+  app.addHook('onRequest', async (req, reply) => {
+    const path = req.url.split('?')[0] ?? '';
+    if (!path.startsWith('/api/')) return;
+    req.user = auth.userForToken(req.cookies[SESSION_COOKIE]);
+    if (!req.user && !PUBLIC_API.has(path)) {
+      return reply.code(401).send({ error: 'unauthenticated', message: '請先登入。' });
+    }
+  });
+
+  const setSession = (req: FastifyRequest, reply: FastifyReply, token: string) =>
+    reply.setCookie(SESSION_COOKIE, token, {
+      httpOnly: true,
+      sameSite: 'strict',
+      path: '/',
+      secure: req.protocol === 'https',
+      maxAge: SESSION_TTL_MS / 1000,
+    });
+
+  // ---------- 公開 ----------
 
   app.get('/api/health', async (): Promise<HealthResponse> => ({
     status: 'ok',
@@ -24,9 +111,171 @@ export async function buildApp(
     uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
   }));
 
+  app.get('/api/auth/status', async (req) => ({
+    setupRequired: auth.setupRequired(),
+    authenticated: req.user !== undefined,
+    username: req.user?.username ?? null,
+  }));
+
+  app.post<{ Body: { username: string; password: string } }>(
+    '/api/auth/setup',
+    { schema: { body: credentialsBody } },
+    async (req, reply) => {
+      const { token, user } = await auth.setup(req.body.username, req.body.password);
+      setSession(req, reply, token);
+      return reply.code(201).send({ username: user.username });
+    },
+  );
+
+  app.post<{ Body: { username: string; password: string } }>(
+    '/api/auth/login',
+    { schema: { body: { ...credentialsBody, properties: { ...credentialsBody.properties, password: { type: 'string', minLength: 1, maxLength: 256 } } } } },
+    async (req, reply) => {
+      const { token, user } = await auth.login(req.body.username, req.body.password, req.ip);
+      setSession(req, reply, token);
+      return { username: user.username };
+    },
+  );
+
+  app.post('/api/auth/logout', async (req, reply) => {
+    const token = req.cookies[SESSION_COOKIE];
+    if (token) auth.logout(token);
+    reply.clearCookie(SESSION_COOKIE, { path: '/' });
+    return { ok: true };
+  });
+
+  // ---------- 需登入 ----------
+
+  app.get('/api/catalog', async () => ({
+    contractVersion: CONTRACT_VERSION,
+    boards: BOARDS,
+    components: COMPONENTS,
+    pinFlags: PIN_FLAGS,
+  }));
+
+  app.get('/api/devices', async () => ({ devices: devices.list() }));
+
+  app.post<{ Body: { name: string; boardId: string; id?: string } }>(
+    '/api/devices',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['name', 'boardId'],
+          additionalProperties: false,
+          properties: {
+            name: { type: 'string', minLength: 1, maxLength: 64 },
+            boardId: { type: 'string', minLength: 1, maxLength: 40 },
+            id: { type: 'string', minLength: 1, maxLength: 64 },
+          },
+        },
+      },
+    },
+    async (req, reply) => reply.code(201).send({ device: await devices.create(req.body) }),
+  );
+
+  const idParams = { type: 'object', required: ['id'], properties: { id: ID_PARAM } } as const;
+  type IdParams = { Params: { id: string } };
+
+  app.get<IdParams>('/api/devices/:id', { schema: { params: idParams } }, async (req) => ({
+    device: devices.get(req.params.id),
+  }));
+
+  app.patch<IdParams & { Body: { name?: string; boardId?: string } }>(
+    '/api/devices/:id',
+    {
+      schema: {
+        params: idParams,
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          minProperties: 1,
+          properties: {
+            name: { type: 'string', minLength: 1, maxLength: 64 },
+            boardId: { type: 'string', minLength: 1, maxLength: 40 },
+          },
+        },
+      },
+    },
+    async (req) => devices.update(req.params.id, req.body),
+  );
+
+  app.delete<IdParams>('/api/devices/:id', { schema: { params: idParams } }, async (req, reply) => {
+    await devices.remove(req.params.id);
+    return reply.code(204).send();
+  });
+
+  app.put<IdParams & { Body: { components: unknown } }>(
+    '/api/devices/:id/config',
+    {
+      schema: {
+        params: idParams,
+        // 元件內容交給 @iot/core 驗證，才能回傳白話的問題清單。
+        body: { type: 'object', required: ['components'], properties: { components: {} } },
+      },
+    },
+    async (req) => devices.setConfig(req.params.id, req.body.components),
+  );
+
+  app.post<IdParams & { Body: { runtime: 'virtual' | 'real' } }>(
+    '/api/devices/:id/runtime',
+    {
+      schema: {
+        params: idParams,
+        body: {
+          type: 'object',
+          required: ['runtime'],
+          additionalProperties: false,
+          properties: { runtime: { type: 'string', enum: ['virtual', 'real'] } },
+        },
+      },
+    },
+    async (req) => devices.setRuntime(req.params.id, req.body.runtime),
+  );
+
+  app.post<{ Params: { id: string; componentId: string }; Body: { name: string; args?: Record<string, unknown> } }>(
+    '/api/devices/:id/components/:componentId/commands',
+    {
+      schema: {
+        params: { type: 'object', required: ['id', 'componentId'], properties: { id: ID_PARAM, componentId: ID_PARAM } },
+        body: {
+          type: 'object',
+          required: ['name'],
+          additionalProperties: false,
+          properties: { name: { type: 'string', minLength: 1, maxLength: 32 }, args: { type: 'object' } },
+        },
+      },
+    },
+    async (req, reply) =>
+      reply.code(202).send(await devices.sendCommand(req.params.id, req.params.componentId, req.body.name, req.body.args ?? {})),
+  );
+
+  app.get<IdParams & { Querystring: { limit?: number } }>(
+    '/api/devices/:id/events',
+    {
+      schema: {
+        params: idParams,
+        querystring: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 500, default: 50 } } },
+      },
+    },
+    async (req) => ({ events: devices.listEvents(req.params.id, req.query.limit ?? 50) }),
+  );
+
+  // 即時推播。onRequest 已擋掉未登入的連線。
+  app.get('/api/ws', { websocket: true }, (socket) => {
+    const unsubscribe = hub.subscribe((message) => {
+      if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
+    });
+    socket.on('close', unsubscribe);
+    socket.on('error', unsubscribe);
+  });
+
+  // ---------- 前端 ----------
+
   if (config.webDist !== undefined) {
     const root = resolve(config.webDist);
     if (!existsSync(root)) {
+      await app.close();
       throw new Error(`WEB_DIST 指向的目錄不存在：${root}`);
     }
     await app.register(fastifyStatic, { root });
@@ -35,10 +284,10 @@ export async function buildApp(
       if (req.method === 'GET' && !req.url.startsWith('/api/')) {
         return reply.sendFile('index.html');
       }
-      return reply.code(404).send({ error: 'not_found' });
+      return reply.code(404).send({ error: 'not_found', message: '找不到這個網址。' });
     });
   } else {
-    app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: 'not_found' }));
+    app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: 'not_found', message: '找不到這個網址。' }));
   }
 
   return app;

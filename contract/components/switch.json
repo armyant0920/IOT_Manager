@@ -1,0 +1,82 @@
+{
+  "type": "switch",
+  "title": "開關／按鈕",
+  "category": "sensor",
+  "description": "讀取只有「通」和「不通」兩種狀態的零件：按鈕、門窗磁簧開關、人體感應模組的輸出等。",
+  "pins": [
+    {
+      "role": "signal",
+      "title": "訊號",
+      "requires": [
+        "digital_in"
+      ]
+    }
+  ],
+  "conditionalRequires": [
+    {
+      "option": "pullup",
+      "equals": true,
+      "role": "signal",
+      "requires": [
+        "pullup"
+      ]
+    }
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "pullup": {
+        "type": "boolean",
+        "default": true,
+        "title": "使用內建上拉電阻",
+        "description": "按鈕或磁簧開關一端接這支腳、另一端接 GND 時請開啟。接有自己輸出電位的模組（如人體感應）時請關閉。"
+      },
+      "inverted": {
+        "type": "boolean",
+        "default": true,
+        "title": "低電位代表「開」",
+        "description": "搭配內建上拉電阻時，按下按鈕會讀到低電位，所以預設開啟。"
+      },
+      "debounceMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2000,
+        "default": 50,
+        "title": "防彈跳時間（毫秒）",
+        "description": "按鈕按下瞬間訊號會抖動，這段時間內的變化會被忽略。"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "state": {
+    "type": "object",
+    "properties": {
+      "on": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "on"
+    ],
+    "additionalProperties": false
+  },
+  "commands": {},
+  "events": {
+    "changed": {
+      "title": "狀態改變",
+      "payload": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

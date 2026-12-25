@@ -1,0 +1,522 @@
+{
+  "id": "esp32-devkitc-38",
+  "title": "ESP32-DevKitC（38 腳）",
+  "chip": "esp32",
+  "firmwareTarget": "esp32",
+  "description": "樂鑫官方開發板 ESP32-DevKitC V4 與相容板，模組為 ESP32-WROOM-32，左右各 19 支腳。",
+  "logicVoltage": 3.3,
+  "usbAt": "bottom",
+  "pins": [
+    {
+      "side": "left",
+      "index": 0,
+      "label": "3V3",
+      "kind": "power_3v3"
+    },
+    {
+      "side": "left",
+      "index": 1,
+      "label": "EN",
+      "kind": "reset"
+    },
+    {
+      "side": "left",
+      "index": 2,
+      "label": "VP",
+      "kind": "gpio",
+      "gpio": 36,
+      "caps": [
+        "digital_in",
+        "adc"
+      ],
+      "flags": [
+        "input_only",
+        "no_pull"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 3,
+      "label": "VN",
+      "kind": "gpio",
+      "gpio": 39,
+      "caps": [
+        "digital_in",
+        "adc"
+      ],
+      "flags": [
+        "input_only",
+        "no_pull"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 4,
+      "label": "34",
+      "kind": "gpio",
+      "gpio": 34,
+      "caps": [
+        "digital_in",
+        "adc"
+      ],
+      "flags": [
+        "input_only",
+        "no_pull"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 5,
+      "label": "35",
+      "kind": "gpio",
+      "gpio": 35,
+      "caps": [
+        "digital_in",
+        "adc"
+      ],
+      "flags": [
+        "input_only",
+        "no_pull"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 6,
+      "label": "32",
+      "kind": "gpio",
+      "gpio": 32,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 7,
+      "label": "33",
+      "kind": "gpio",
+      "gpio": 33,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "adc"
+      ],
+      "flags": []
+    },
+    {
+      "side": "left",
+      "index": 8,
+      "label": "25",
+      "kind": "gpio",
+      "gpio": 25,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "dac"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 9,
+      "label": "26",
+      "kind": "gpio",
+      "gpio": 26,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup",
+        "dac"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 10,
+      "label": "27",
+      "kind": "gpio",
+      "gpio": 27,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 11,
+      "label": "14",
+      "kind": "gpio",
+      "gpio": 14,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 12,
+      "label": "12",
+      "kind": "gpio",
+      "gpio": 12,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping",
+        "adc2"
+      ],
+      "note": "開機時這支腳必須是低電位，否則板子會開不了機。不要接有上拉電阻的零件。"
+    },
+    {
+      "side": "left",
+      "index": 13,
+      "label": "GND",
+      "kind": "ground"
+    },
+    {
+      "side": "left",
+      "index": 14,
+      "label": "13",
+      "kind": "gpio",
+      "gpio": 13,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 15,
+      "label": "D2",
+      "kind": "gpio",
+      "gpio": 9,
+      "caps": [],
+      "flags": [
+        "flash"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 16,
+      "label": "D3",
+      "kind": "gpio",
+      "gpio": 10,
+      "caps": [],
+      "flags": [
+        "flash"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 17,
+      "label": "CMD",
+      "kind": "gpio",
+      "gpio": 11,
+      "caps": [],
+      "flags": [
+        "flash"
+      ]
+    },
+    {
+      "side": "left",
+      "index": 18,
+      "label": "5V",
+      "kind": "power_5v"
+    },
+    {
+      "side": "right",
+      "index": 0,
+      "label": "GND",
+      "kind": "ground"
+    },
+    {
+      "side": "right",
+      "index": 1,
+      "label": "23",
+      "kind": "gpio",
+      "gpio": 23,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 2,
+      "label": "22",
+      "kind": "gpio",
+      "gpio": 22,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 3,
+      "label": "TX",
+      "kind": "gpio",
+      "gpio": 1,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "uart0"
+      ],
+      "note": "序列埠輸出（TX），開機時會送出訊息。"
+    },
+    {
+      "side": "right",
+      "index": 4,
+      "label": "RX",
+      "kind": "gpio",
+      "gpio": 3,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "uart0"
+      ],
+      "note": "序列埠輸入（RX）。"
+    },
+    {
+      "side": "right",
+      "index": 5,
+      "label": "21",
+      "kind": "gpio",
+      "gpio": 21,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 6,
+      "label": "GND",
+      "kind": "ground"
+    },
+    {
+      "side": "right",
+      "index": 7,
+      "label": "19",
+      "kind": "gpio",
+      "gpio": 19,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 8,
+      "label": "18",
+      "kind": "gpio",
+      "gpio": 18,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 9,
+      "label": "5",
+      "kind": "gpio",
+      "gpio": 5,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping"
+      ],
+      "note": "開機時這支腳應為高電位。不要接會在開機時把它拉低的零件。"
+    },
+    {
+      "side": "right",
+      "index": 10,
+      "label": "17",
+      "kind": "gpio",
+      "gpio": 17,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 11,
+      "label": "16",
+      "kind": "gpio",
+      "gpio": 16,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": []
+    },
+    {
+      "side": "right",
+      "index": 12,
+      "label": "4",
+      "kind": "gpio",
+      "gpio": 4,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "adc2"
+      ]
+    },
+    {
+      "side": "right",
+      "index": 13,
+      "label": "0",
+      "kind": "gpio",
+      "gpio": 0,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping",
+        "adc2"
+      ],
+      "note": "開機時這支腳若是低電位，板子會進入燒錄模式而不執行程式。板上的 BOOT 按鈕就是接這支腳。"
+    },
+    {
+      "side": "right",
+      "index": 14,
+      "label": "2",
+      "kind": "gpio",
+      "gpio": 2,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping",
+        "adc2"
+      ],
+      "note": "燒錄時這支腳必須是低電位或不接。接了會把它拉高的零件，燒錄會失敗。"
+    },
+    {
+      "side": "right",
+      "index": 15,
+      "label": "15",
+      "kind": "gpio",
+      "gpio": 15,
+      "caps": [
+        "digital_in",
+        "digital_out",
+        "pwm",
+        "pullup"
+      ],
+      "flags": [
+        "strapping",
+        "adc2"
+      ],
+      "note": "開機時若是低電位，板子不會印出開機訊息；一般使用影響不大。"
+    },
+    {
+      "side": "right",
+      "index": 16,
+      "label": "D1",
+      "kind": "gpio",
+      "gpio": 8,
+      "caps": [],
+      "flags": [
+        "flash"
+      ]
+    },
+    {
+      "side": "right",
+      "index": 17,
+      "label": "D0",
+      "kind": "gpio",
+      "gpio": 7,
+      "caps": [],
+      "flags": [
+        "flash"
+      ]
+    },
+    {
+      "side": "right",
+      "index": 18,
+      "label": "CLK",
+      "kind": "gpio",
+      "gpio": 6,
+      "caps": [],
+      "flags": [
+        "flash"
+      ]
+    }
+  ]
+}

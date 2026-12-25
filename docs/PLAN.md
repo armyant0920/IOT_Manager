@@ -155,14 +155,14 @@ iot/{deviceId}/ota           平台→裝置  韌體更新網址與雜湊
 {
   "version": 3,
   "components": [
-    { "id": "lamp",  "type": "relay",  "pin": 26, "activeLow": true },
-    { "id": "room",  "type": "dht22",  "pin": 4,  "intervalSec": 60 },
-    { "id": "door",  "type": "switch", "pin": 27, "pullup": true }
+    { "id": "lamp", "type": "relay",  "pins": { "signal": 26 }, "options": { "activeLow": true } },
+    { "id": "room", "type": "dht22",  "pins": { "data": 4 },    "options": { "intervalSec": 60 } },
+    { "id": "door", "type": "switch", "pins": { "signal": 27 }, "options": { "pullup": true, "inverted": true, "debounceMs": 50 } }
   ]
 }
 ```
 
-每種元件類型在 `contract/` 有一份 JSON Schema，定義它的設定欄位、狀態、可接受的指令。後端、前端、韌體、模擬器都以這份 schema 為準並在 CI 做合約測試。
+每種元件類型在 `contract/components/` 有一份定義，描述它需要哪些腳、有哪些選項、狀態長什麼樣、可接受哪些指令；連線與權限規則見 `contract/README.md`。後端、前端、韌體、模擬器都以這份 schema 為準並在 CI 做合約測試。
 
 ## 5. 模擬策略（兩層）
 

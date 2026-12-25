@@ -32,16 +32,21 @@ firmware/build_host/test_host
 
 step "8/8 冒煙測試：啟動建置後的伺服器"
 PORT="${VERIFY_PORT:-3917}"
-PORT="$PORT" HOST=127.0.0.1 WEB_DIST=packages/web/dist node packages/server/dist/main.js >/dev/null 2>&1 &
+SMOKE_DIR="$(mktemp -d)"
+PORT="$PORT" MQTT_PORT="$((PORT + 1))" HOST=127.0.0.1 DATA_DIR="$SMOKE_DIR" WEB_DIST=packages/web/dist \
+  node packages/server/dist/main.js >"$SMOKE_DIR/server.log" 2>&1 &
 SERVER_PID=$!
-trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+trap 'kill "$SERVER_PID" 2>/dev/null || true; rm -rf "$SMOKE_DIR"' EXIT
 ok=0
 for _ in $(seq 1 50); do
   if curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/api/health" 2>/dev/null | grep -q '"status":"ok"'; then ok=1; break; fi
   sleep 0.1
 done
-[ "$ok" = 1 ] || { echo "✗ /api/health 沒有回應"; exit 1; }
+[ "$ok" = 1 ] || { echo "✗ /api/health 沒有回應"; cat "$SMOKE_DIR/server.log"; exit 1; }
+# 資料庫已建立且 migration 已套用：全新資料庫應要求首次設定。
+curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/api/auth/status" | grep -q '"setupRequired":true' || { echo "✗ /api/auth/status 不正確"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' "http://127.0.0.1:$PORT/api/devices")" = 401 ] || { echo "✗ 未登入應回 401"; exit 1; }
 curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/" | grep -q '<div id="app">' || { echo "✗ 首頁沒有回傳前端"; exit 1; }
-echo "伺服器 /api/health 與首頁皆正常"
+echo "伺服器啟動、資料庫初始化、登入保護與首頁皆正常"
 
 printf '\n\033[1;32m✓ 全部檢查通過\033[0m\n'
