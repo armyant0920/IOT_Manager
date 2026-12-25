@@ -150,7 +150,7 @@ M2 的範圍說明：
 - [x] 端對端測試：以假的序列埠收設定、再以真正的 MQTT 連線扮演板子，走完 寫入 → 上線 → 操作 → 無線更新 → 切回虛擬
 - [x] Docker 映像內含韌體檔；CI 檢查容器能提供 manifest 與三種晶片的檔案
 - [x] 部署文件 `docs/DEPLOY.md`：啟動、區網 IP 與防火牆、搬到實體板、更新、外網存取（Tailscale）、備份
-- [ ] GitHub Actions 三個 job 通過
+- [x] GitHub Actions 三個 job 通過（run 51763181480）
 
 與 PLAN 的差異：
 
