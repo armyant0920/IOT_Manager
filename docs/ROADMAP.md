@@ -30,7 +30,7 @@
 - [x] WebSocket 即時推播
 - [x] 整合測試：測試用 MQTT 客戶端扮演裝置，走完 報到→收設定→回報狀態→收指令
 - [x] 刪除 `legacy/`
-- [ ] GitHub Actions 三個 job 通過
+- [x] GitHub Actions 三個 job 通過（run 51723631565）
 
 待人工驗收（不影響 M1 完成，M5 上實機時一併確認）：
 
