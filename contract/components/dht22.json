@@ -74,5 +74,13 @@
     "additionalProperties": false
   },
   "commands": {},
-  "events": {}
+  "events": {},
+  "wokwi": {
+    "part": "wokwi-dht22",
+    "terminals": {
+      "vcc": "VCC",
+      "out": "SDA",
+      "gnd": "GND"
+    }
+  }
 }

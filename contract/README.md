@@ -9,6 +9,7 @@
 | `components/<type>.json` | 元件類型：需要哪些腳、實際的接腳與電源接法（`terminals`）、安全提醒（`cautions`）、選項、狀態、指令、事件 |
 | `boards/<id>.json` | 板子：每支腳的位置、板上標示、能力（`caps`）、注意事項（`flags`、`note`） |
 | `pin-flags.json` | 腳位注意事項的嚴重程度與白話說明 |
+| `scenarios.json` | 行為一致性情境：虛擬板與實體韌體都必須通過，確保模擬結果等於實機行為 |
 | `schema/` | 上述檔案自身的結構定義 |
 
 ## 連線規則

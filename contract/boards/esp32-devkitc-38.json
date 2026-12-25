@@ -518,5 +518,13 @@
         "flash"
       ]
     }
-  ]
+  ],
+  "wokwi": {
+    "part": "board-esp32-devkit-c-v4",
+    "pinNames": {
+      "left/13": "GND.1",
+      "right/0": "GND.2",
+      "right/6": "GND.3"
+    }
+  }
 }

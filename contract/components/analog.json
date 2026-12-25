@@ -72,5 +72,13 @@
     "additionalProperties": false
   },
   "commands": {},
-  "events": {}
+  "events": {},
+  "wokwi": {
+    "part": "wokwi-potentiometer",
+    "terminals": {
+      "vcc": "VCC",
+      "gnd": "GND",
+      "ao": "SIG"
+    }
+  }
 }

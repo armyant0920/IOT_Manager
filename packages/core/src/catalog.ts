@@ -43,6 +43,8 @@ export interface BoardDef {
   logicVoltage: number;
   usbAt: 'top' | 'bottom';
   pins: BoardPin[];
+  /** 匯出 Wokwi 模擬檔用；沒有則不支援匯出。 */
+  wokwi?: { part: string; pinNames?: Record<string, string> };
 }
 
 export interface ComponentPinRole {
@@ -82,6 +84,7 @@ export interface ComponentDef {
   conditionalRequires?: ConditionalRequirement[];
   terminals: TerminalDef[];
   cautions: string[];
+  wokwi?: { part: string; terminals: Record<string, string> };
   options: JsonSchema;
   state: JsonSchema;
   commands: Record<string, { title: string; args: JsonSchema }>;

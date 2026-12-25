@@ -38,6 +38,8 @@ jobs:
   firmware:
     name: firmware build (esp32, esp32s3, esp32c3)
     runs-on: ubuntu-latest
+    env:
+      WOKWI_CLI_TOKEN: ${{ secrets.WOKWI_CLI_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,6 +52,24 @@ jobs:
       - run: pip install platformio
       - run: pio run
         working-directory: firmware
+      - name: Upload firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            firmware/.pio/build/*/firmware.bin
+            firmware/.pio/build/*/bootloader.bin
+            firmware/.pio/build/*/partitions.bin
+          if-no-files-found: error
+      # 以下需要 Wokwi 帳號的 API token（存成 repository secret：WOKWI_CLI_TOKEN）。沒有設定時整段略過。
+      - name: Wokwi smoke test (boots and prints banner)
+        if: env.WOKWI_CLI_TOKEN != ''
+        uses: wokwi/wokwi-ci-action@v1
+        with:
+          token: ${{ secrets.WOKWI_CLI_TOKEN }}
+          path: firmware
+          timeout: 10000
+          expect_text: 'iot-manager firmware'
 
   docker:
     name: docker image

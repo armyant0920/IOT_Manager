@@ -100,7 +100,43 @@ M2 的範圍說明：
 
 ## M4 通用韌體 v1
 
-（開工時展開）
+- [x] 行為一致性情境（`contract/scenarios.json`，12 個）：虛擬板與韌體核心都必須通過同一批，涵蓋五種元件
+- [x] 韌體核心 `firmware/lib/iotcore`（不依賴板子）：收設定、收指令、回報狀態與事件，五種元件的驅動邏輯
+- [x] 設定存入快閃記憶體；開機先套用上次的設定，斷網時元件照舊運作
+- [x] 重新連線時不重設繼電器；`millis()` 溢位時計時仍正確；不合格的設定整份拒絕
+- [x] 開通資料（WiFi、伺服器位址、裝置代號、權杖）由序列埠一行 JSON 設定，含驗證
+- [x] 主機端測試（g++，不需板子）：硬體動作、開通資料解析、行為一致性情境，已納入 `verify.sh`
+- [x] 板子端程式 `firmware/src/main.cpp`：WiFi、MQTT（含離線遺囑）、快閃記憶體、DHT22、蜂鳴器
+- [x] `pio run` 對 esp32、esp32s3、esp32c3 三個目標建置成功（CI），韌體檔上傳為 CI 產物
+- [x] 匯出 Wokwi 模擬檔：`toWokwiDiagram`、下載 API、接線頁的下載連結、`firmware/wokwi.toml` 與範例 `diagram.json`
+- [ ] GitHub Actions 三個 job 通過
+
+與 PLAN 的差異：
+
+- WiFi 佈建改用「序列埠送一行 JSON」，沒有做板子自己開熱點的設定頁。理由：M5 的網頁燒錄頁本來就是用 USB 連著板子，
+  燒完直接從同一條線送設定最順；也少一個無法在此驗證的函式庫。只用手機、沒有電腦時的設定方式留到 M5 評估。
+- 板子與伺服器之間的 MQTT 沒有加密（區網內使用）。要經過外網時必須走 VPN/Tunnel，見 PLAN 第 10 節。
+
+待人工驗收（需要實體板子或外部帳號，我無法在雲端環境執行）：
+
+1. **實機基本流程**（需要一塊 ESP32 與 USB 線）
+   - 在網站把一台裝置「轉為實體」取得權杖（目前只有 API：`POST /api/devices/<id>/runtime`，操作畫面在 M5）。
+   - `cd firmware && pio run -e esp32 -t upload && pio device monitor`，應看到 `iot-manager firmware 0.1.0 (esp32)` 與一行 `{"iot":{...}}`。
+   - 在序列埠貼上一行：
+     `{"provision":{"ssid":"你的WiFi","password":"WiFi密碼","host":"伺服器的區網IP","port":1883,"deviceId":"裝置代號","token":"權杖"}}`
+     應回 `{"provisioned":true}` 並重新開機，數秒後印出 `mqtt connected`，網站上該裝置變成「在線」。
+2. **五種元件各接一次**：照網站「接線」頁的逐步清單接線，確認
+   - 繼電器：網站切換開關時有吸合聲；開機瞬間不會誤跳一下。
+   - 按鈕／磁簧開關：按下後網站狀態改變。
+   - DHT22：溫溼度數值合理，約每 `intervalSec` 秒更新。
+   - 類比感測器：數值隨實際變化。
+   - 蜂鳴器：按「響一聲」會響約一秒後停。
+3. **斷線情境**：拔掉路由器或關掉伺服器 → 網站顯示離線；恢復後自動重連，繼電器狀態不變。板子重新上電後，沒有網路也會回到上次的設定。
+4. **ESP32-S3 與 ESP32-C3**：目前只確認能編譯，尚未在這兩種晶片上執行過。重複第 1 步即可。
+5. **Wokwi 模擬**（需要 Wokwi 帳號）
+   - 到 wokwi.com 建立 ESP32 專案，把網站下載的 `diagram.json` 貼上，確認零件與線都正確出現、沒有「找不到腳位」的錯誤。
+     匯出用的零件與腳位名稱是依我對 Wokwi 的了解填寫的，尚未在 Wokwi 上核對過；有錯請回報，修 `contract/` 裡的 `wokwi` 欄位即可。
+   - 要讓 CI 自動跑 Wokwi 冒煙測試：在 GitHub repo 的 Settings → Secrets 新增 `WOKWI_CLI_TOKEN`。未設定時該步驟會自動略過。
 
 ## M5 上實機
 
@@ -122,3 +158,4 @@ M2 的範圍說明：
 - 2026-12-25：M1。設定格式定為 `{ id, type, pins: { 角色: GPIO }, options }`（PLAN 原先的示意是扁平的 `pin` 欄位；此格式在 M1 才首次發布，無相容問題）。MQTT 連線規定 clientId 必須等於裝置代號。舊的 MVC 專案已刪除，仍可從 git 歷史取回。
 - 2026-12-25：M2。新裝置一建立即為在線的虛擬板。切換虛擬／實體時清除報到資料（它描述的是上一個執行者）。API 型別（`DeviceView`、`LiveMessage` 等）移到 `packages/core` 供網頁共用。未變更 `contract/`。
 - 2026-12-25：M3。`contract/components/*.json` 新增 `terminals`、`cautions` 兩個欄位（純新增，既有欄位語意未變；`contractVersion` 不變，因為 MQTT 訊息格式沒有改）。新增資料庫欄位 `devices.labels`。`validateDeviceConfig` 與 `pinChoices` 多一個選填的 `labels` 參數。接線互動改為點選而非拖拉（理由見 M3）。
+- 2026-12-25：M4。`contract/` 新增 `scenarios.json`，並在元件與板子定義新增選填的 `wokwi` 欄位（純新增）。虛擬板三處行為調整以便與實體韌體一致，皆由情境檔鎖定：(1) 類比的 `ratio` 一律由 `raw` 換算（初始值 0.5 → 0.5001）；(2) 設定只要版本號不同就套用，不再要求變大，否則平台資料重建後裝置會永遠收不到新設定；(3) 蜂鳴器在換設定或重啟後不沿用「正在響」。隨專案附帶 ArduinoJson 7.4.2 單一標頭檔（MIT）。

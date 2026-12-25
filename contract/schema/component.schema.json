@@ -228,6 +228,28 @@
         "minLength": 1
       },
       "description": "接線步驟最後要提醒使用者的安全與負載注意事項。"
+    },
+    "wokwi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part",
+        "terminals"
+      ],
+      "description": "匯出 Wokwi 模擬檔時，這個元件對應的 Wokwi 零件，以及我們的接腳 id 對應到該零件的哪個接腳名稱。沒列出的接腳不匯出。",
+      "properties": {
+        "part": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terminals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   }
 }

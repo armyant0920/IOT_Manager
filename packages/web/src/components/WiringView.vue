@@ -264,6 +264,15 @@ const selectedComponent = computed(() => saved.value.find((c) => c.id === select
     </div>
 
     <WiringGuide v-if="saved.length > 0 && !picking" :board="board" :components="saved" :labels="device.labels" />
+
+    <section v-if="board.wokwi && saved.length > 0 && !picking" class="card" aria-labelledby="wokwi-title">
+      <h2 id="wokwi-title">進階：用真正的韌體模擬</h2>
+      <p class="muted small">
+        上面的虛擬板模擬的是「照設定運作的行為」。想連韌體本身一起驗證，可以把這份接線下載成 Wokwi 的模擬檔，
+        到 wokwi.com 建立 ESP32 專案後貼上。一般使用不需要這一步。
+      </p>
+      <a class="btn" :href="`/api/devices/${device.id}/wokwi`" download="diagram.json">下載 Wokwi 模擬檔</a>
+    </section>
   </template>
 </template>
 

@@ -89,5 +89,13 @@
       }
     }
   },
-  "events": {}
+  "events": {},
+  "wokwi": {
+    "part": "wokwi-relay-module",
+    "terminals": {
+      "vcc": "VCC",
+      "gnd": "GND",
+      "in": "IN"
+    }
+  }
 }

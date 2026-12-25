@@ -1,0 +1,7 @@
+# 在 Wokwi 上模擬通用韌體（VS Code 的 Wokwi 外掛，或 CI 的 wokwi-cli）。
+# 先建置：pio run -e esp32
+# diagram.json 由平台匯出（測試會檢查它與匯出結果一致），不要手改。
+[wokwi]
+version = 1
+firmware = ".pio/build/esp32/firmware.bin"
+elf = ".pio/build/esp32/firmware.elf"

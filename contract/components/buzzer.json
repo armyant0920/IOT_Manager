@@ -87,5 +87,12 @@
       }
     }
   },
-  "events": {}
+  "events": {},
+  "wokwi": {
+    "part": "wokwi-buzzer",
+    "terminals": {
+      "sig": "2",
+      "gnd": "1"
+    }
+  }
 }

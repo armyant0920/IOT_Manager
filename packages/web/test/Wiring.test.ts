@@ -163,6 +163,14 @@ describe('WiringView', () => {
     expect(calls[0]!.body).not.toHaveProperty('labels');
   });
 
+  it('支援的板子提供 Wokwi 模擬檔下載連結；不支援的不顯示', () => {
+    const w = view();
+    expect(w.get('a[download]').attributes('href')).toBe('/api/devices/d1/wokwi');
+    const mini = makeDevice({ boardId: 'esp32-c3-supermini', config: { version: 1, components: [{ id: 'led', type: 'relay', pins: { signal: 4 }, options: { activeLow: true } }] } });
+    state.devices = [mini];
+    expect(mount(WiringView, { props: { device: state.devices[0]! } }).find('a[download]').exists()).toBe(false);
+  });
+
   it('取消選腳位會丟掉草稿', async () => {
     const w = view({ draft: draftOf({ id: 'fan', type: 'relay', pins: {}, options: {} }) });
     await w.get('.pickbar button').trigger('click');

@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "author": "IOT Manager",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "lamp",
+      "top": -40,
+      "left": -260,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "room",
+      "top": -40,
+      "left": 260,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "door",
+      "top": 90,
+      "left": -260,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "soil",
+      "top": 220,
+      "left": -260,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bell",
+      "top": 350,
+      "left": -260,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "lamp:VCC",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "lamp:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "lamp:IN",
+      "esp:26",
+      "green",
+      []
+    ],
+    [
+      "room:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "room:SDA",
+      "esp:4",
+      "green",
+      []
+    ],
+    [
+      "room:GND",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "door:1.l",
+      "esp:27",
+      "green",
+      []
+    ],
+    [
+      "door:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "soil:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "soil:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "soil:SIG",
+      "esp:34",
+      "green",
+      []
+    ],
+    [
+      "bell:2",
+      "esp:25",
+      "green",
+      []
+    ],
+    [
+      "bell:1",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

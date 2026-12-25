@@ -117,6 +117,9 @@ if (componentSchema) {
       if (t.when && !(t.when.option in (c.options.properties ?? {}))) fail(`${where}: when 參照不存在的選項 ${t.when.option}`);
     }
     if (!c.terminals.some((t) => t.kind === 'ground' && !t.when)) fail(`${rel}: 至少要有一個固定的 ground 接腳`);
+    for (const tid of Object.keys(c.wokwi?.terminals ?? {})) {
+      if (!termIds.includes(tid)) fail(`${rel}: wokwi.terminals 參照不存在的接腳 ${tid}`);
+    }
     for (const cr of c.conditionalRequires ?? []) {
       if (!roles.includes(cr.role)) fail(`${rel}: conditionalRequires 參照不存在的 role ${cr.role}`);
       if (!(cr.option in (c.options.properties ?? {}))) fail(`${rel}: conditionalRequires 參照不存在的選項 ${cr.option}`);
@@ -170,6 +173,13 @@ if (boardSchema && pinFlags) {
     for (const side of ['left', 'right']) {
       const idx = b.pins.filter((p) => p.side === side).map((p) => p.index).sort((a, c) => a - c);
       if (idx.some((v, i) => v !== i)) fail(`${rel}: ${side} 側的 index 必須從 0 連續編號`);
+    }
+    for (const slot of Object.keys(b.wokwi?.pinNames ?? {})) {
+      if (!slots.has(slot)) fail(`${rel}: wokwi.pinNames 參照不存在的位置 ${slot}`);
+    }
+    if (b.wokwi) {
+      const names = b.pins.map((p) => b.wokwi.pinNames?.[`${p.side}/${p.index}`] ?? p.label);
+      if (new Set(names).size !== names.length) fail(`${rel}: wokwi 的腳位名稱有重複（共用標示的腳必須在 pinNames 中各自命名）`);
     }
     for (const kind of ['ground', 'power_3v3']) {
       if (!b.pins.some((p) => p.kind === kind)) fail(`${rel}: 缺少 ${kind} 腳`);

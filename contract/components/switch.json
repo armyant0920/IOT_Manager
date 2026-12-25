@@ -107,5 +107,12 @@
         "additionalProperties": false
       }
     }
+  },
+  "wokwi": {
+    "part": "wokwi-pushbutton",
+    "terminals": {
+      "sig": "1.l",
+      "gnd": "2.l"
+    }
   }
 }

@@ -158,6 +158,27 @@
           }
         ]
       }
+    },
+    "wokwi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part"
+      ],
+      "description": "匯出 Wokwi 模擬檔時對應的 Wokwi 板子零件。腳位名稱預設等於 label；不同的寫在 pinNames（鍵為「side/index」）。沒有這個欄位的板子不支援匯出。",
+      "properties": {
+        "part": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pinNames": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   }
 }

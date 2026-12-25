@@ -17,6 +17,9 @@
 - **`contract/` 是單一事實來源。** 主題、元件、板子的定義只放這裡；程式從這裡讀或由這裡產生，不另外寫死。
 - **瀏覽器和伺服器都要用的邏輯放 `packages/core`**（型別、接線防呆規則、虛擬裝置行為），不可在 web 和 server 各寫一份。
 - **韌體邏輯盡量放 `firmware/lib/iotcore`**，不 include `Arduino.h`，並在 `firmware/test_host` 加測試。
+- **元件行為由 `contract/scenarios.json` 定義**：改行為時先改情境，再讓虛擬板（`packages/core/src/virtual.ts`）與韌體（`firmware/lib/iotcore`）都通過。只改一邊會讓模擬與實機不一致。
+- `firmware/lib/iotcore` 必須能以 C++11 編譯（板子的工具鏈），`verify.sh` 會檢查。
+- `firmware/diagram.json` 由 `toWokwiDiagram` 產生（測試會比對）；改了接線規則或 `wokwi` 對應表後要重新產生。
 - `firmware/lib/iotcore/src/contract_topics.h` 與 `packages/core/src/generated/` 是產生檔，不手改。
 - 回給使用者的 API 錯誤用 `ApiError`（`packages/server/src/errors.ts`），訊息寫白話中文。
 - 密碼、權杖只存雜湊；權杖只在核發當下回傳一次，不寫進 log。

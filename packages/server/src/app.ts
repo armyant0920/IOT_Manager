@@ -4,7 +4,7 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
-import { BOARDS, COMPONENTS, CONTRACT_VERSION, PIN_FLAGS } from '@iot/core';
+import { BOARDS, COMPONENTS, CONTRACT_VERSION, PIN_FLAGS, getBoard, toWokwiDiagram } from '@iot/core';
 import { AuthService, SESSION_COOKIE, SESSION_TTL_MS, type SessionUser } from './auth.js';
 import { startBroker, type Broker } from './broker.js';
 import type { ServerConfig } from './config.js';
@@ -279,6 +279,20 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
     },
     async (req) => ({ events: devices.listEvents(req.params.id, req.query.limit ?? 50) }),
   );
+
+  // 下載 Wokwi 模擬檔（diagram.json）：把目前的接線帶到 wokwi.com，用真正的韌體模擬。
+  app.get<IdParams>('/api/devices/:id/wokwi', { schema: { params: idParams } }, async (req, reply) => {
+    const device = devices.get(req.params.id);
+    const board = getBoard(device.boardId);
+    const result = board
+      ? toWokwiDiagram(board, device.config.components)
+      : ({ ok: false, reason: `找不到板子「${device.boardId}」的定義。` } as const);
+    if (!result.ok) throw new ApiError(422, 'wokwi_unsupported', result.reason);
+    return reply
+      .header('content-disposition', 'attachment; filename="diagram.json"')
+      .type('application/json; charset=utf-8')
+      .send(JSON.stringify(result.diagram, null, 2));
+  });
 
   // 即時推播。onRequest 已擋掉未登入的連線。
   app.get('/api/ws', { websocket: true }, (socket) => {

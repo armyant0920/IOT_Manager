@@ -134,6 +134,28 @@ describe('設定', () => {
   });
 });
 
+describe('Wokwi 模擬檔', () => {
+  it('下載目前接線的 diagram.json', async () => {
+    await t.api('POST', '/api/devices', { name: 'a', boardId: BOARD, id: 'd1' });
+    await t.api('PUT', '/api/devices/d1/config', { components: [{ id: 'lamp', type: 'relay', pins: { signal: 26 } }] });
+    const res = await t.app.inject({ method: 'GET', url: '/api/devices/d1/wokwi', headers: { cookie: t.cookie } });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-disposition']).toBe('attachment; filename="diagram.json"');
+    const diagram = res.json();
+    expect(diagram.parts.map((p: { id: string }) => p.id)).toEqual(['esp', 'lamp']);
+    expect(diagram.connections).toContainEqual(['lamp:IN', 'esp:26', 'green', []]);
+  });
+
+  it('不支援的板子回傳白話原因；不存在的裝置 404；未登入 401', async () => {
+    await t.api('POST', '/api/devices', { name: 'mini', boardId: 'esp32-c3-supermini', id: 'd2' });
+    const r = await t.api('GET', '/api/devices/d2/wokwi');
+    expect(r.status).toBe(422);
+    expect(r.body.message).toContain('還不支援匯出');
+    expect((await t.api('GET', '/api/devices/nope/wokwi')).status).toBe(404);
+    expect((await t.app.inject({ method: 'GET', url: '/api/devices/d2/wokwi' })).statusCode).toBe(401);
+  });
+});
+
 describe('虛擬／實體切換', () => {
   beforeEach(async () => {
     await t.api('POST', '/api/devices', { name: 'a', boardId: BOARD, id: 'd1' });
