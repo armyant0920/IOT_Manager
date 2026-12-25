@@ -14,7 +14,7 @@
 - [x] `scripts/verify.sh`：一鍵檢查（8 步）
 - [x] `Dockerfile` 與 `docker-compose.yml`
 - [x] `CLAUDE.md`、`README.md`
-- [ ] GitHub Actions：`verify`、`firmware`、`docker` 三個 job 全部通過
+- [x] GitHub Actions：`verify`、`firmware`、`docker` 三個 job 全部通過（run 51717058163）
 
 ## M1 合約 + 平台核心
 

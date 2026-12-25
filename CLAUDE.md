@@ -26,5 +26,5 @@
 ## 這個雲端環境的限制
 
 - PlatformIO 的下載站被網路政策擋住，無法在此執行 `pio run`。ESP32 建置由 GitHub Actions 的 `firmware` job 驗證；推上去後用
-  `gh api repos/armyant0920/IOT_Manager/actions/runs?branch=<分支>&per_page=5` 查看結果。
+  `gh api "repos/armyant0920/IOT_Manager/actions/runs?branch=<分支>&per_page=5"`（回傳的陣列鍵是 `workflow_runs`），再用 `.../actions/runs/<id>/jobs` 查看結果。
 - 沒有 Docker daemon，映像建置同樣由 CI 的 `docker` job 驗證。
