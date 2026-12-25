@@ -1,0 +1,30 @@
+# IOT Manager — 給 Claude 的工作說明
+
+先讀 `docs/PLAN.md`（架構與決策）和 `docs/ROADMAP.md`（目前做到哪）。
+
+## 指令
+
+- `pnpm install` — 安裝
+- `bash scripts/verify.sh` — **完成任何工作前都要跑，結束碼必須是 0**
+- `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` — 個別步驟
+- `pnpm --filter @iot/server test`（或 `@iot/core`、`@iot/web`）— 單一套件
+- `pnpm contract:gen` — 改了 `contract/mqtt-topics.json` 後重新產生韌體標頭檔
+
+## 規則
+
+- **`contract/` 是單一事實來源。** 主題、元件、板子的定義只放這裡；程式從這裡讀或由這裡產生，不另外寫死。
+- **瀏覽器和伺服器都要用的邏輯放 `packages/core`**（型別、接線防呆規則、虛擬裝置行為），不可在 web 和 server 各寫一份。
+- **韌體邏輯盡量放 `firmware/lib/iotcore`**，不 include `Arduino.h`，並在 `firmware/test_host` 加測試。
+- `firmware/lib/iotcore/src/contract_topics.h` 是產生檔，不手改。
+- 每個功能都要有測試；不得為了通過而略過、停用或刪除測試。
+- 需要實體板子或外部帳號才能驗證的項目，在 ROADMAP 標「待人工驗收」並寫明如何驗收。
+- TypeScript 釘在 6.x：`typescript-eslint` 與 `vue-tsc` 尚不支援 7。升級前先確認兩者都支援。
+- 使用者介面文字、文件、程式註解用繁體中文；識別字用英文。
+- 使用者不熟電路：錯誤訊息與接線說明要用白話，講「接到板子上標示 26 的腳」，不要只丟術語。
+- `legacy/` 只供參考，不修改、不引用。其中的 `Web.config` 含有已外洩的舊密碼，不要複製到任何地方。
+
+## 這個雲端環境的限制
+
+- PlatformIO 的下載站被網路政策擋住，無法在此執行 `pio run`。ESP32 建置由 GitHub Actions 的 `firmware` job 驗證；推上去後用
+  `gh api repos/armyant0920/IOT_Manager/actions/runs?branch=<分支>&per_page=5` 查看結果。
+- 沒有 Docker daemon，映像建置同樣由 CI 的 `docker` job 驗證。

@@ -1,6 +1,28 @@
 {
-  "dependencies": {
-    "@azure-rest/ai-document-intelligence": "^1.0.0-beta.2",
-    "@azure/core-auth": "^1.7.2"
+  "name": "iot-manager",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @iot/server --filter @iot/web dev",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "contract:gen": "node scripts/contract.mjs gen",
+    "contract:check": "node scripts/contract.mjs check",
+    "verify": "bash scripts/verify.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
   }
 }

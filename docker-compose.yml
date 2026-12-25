@@ -1,0 +1,12 @@
+# 在自己的電腦上執行：docker compose up -d --build，然後開 http://localhost:3000
+services:
+  iot-manager:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"   # 網頁與 API
+      # - "1883:1883" # MQTT（M1 起，供板子連入）
+    volumes:
+      - iot-data:/data
+volumes:
+  iot-data:

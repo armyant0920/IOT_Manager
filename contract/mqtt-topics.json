@@ -1,0 +1,47 @@
+{
+  "contractVersion": 1,
+  "topics": {
+    "status": {
+      "pattern": "iot/{deviceId}/status",
+      "direction": "device-to-platform",
+      "retained": true,
+      "description": "上線/離線。裝置連線後發布 online，並以 MQTT Last Will 註冊 offline。"
+    },
+    "hello": {
+      "pattern": "iot/{deviceId}/hello",
+      "direction": "device-to-platform",
+      "retained": false,
+      "description": "開機報到：韌體版本、晶片型號、MAC、支援的元件類型。"
+    },
+    "config": {
+      "pattern": "iot/{deviceId}/config",
+      "direction": "platform-to-device",
+      "retained": true,
+      "description": "元件與腳位設定。裝置收到後存入快閃記憶體並套用。"
+    },
+    "state": {
+      "pattern": "iot/{deviceId}/state/{componentId}",
+      "direction": "device-to-platform",
+      "retained": true,
+      "description": "元件目前狀態或感測值。"
+    },
+    "cmd": {
+      "pattern": "iot/{deviceId}/cmd/{componentId}",
+      "direction": "platform-to-device",
+      "retained": false,
+      "description": "對元件下指令。"
+    },
+    "event": {
+      "pattern": "iot/{deviceId}/event/{componentId}",
+      "direction": "device-to-platform",
+      "retained": false,
+      "description": "瞬間事件，例如按鈕被按下、偵測到人。"
+    },
+    "ota": {
+      "pattern": "iot/{deviceId}/ota",
+      "direction": "platform-to-device",
+      "retained": false,
+      "description": "韌體更新：下載網址與雜湊。"
+    }
+  }
+}

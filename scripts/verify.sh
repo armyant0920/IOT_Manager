@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# 一鍵執行所有本機可做的檢查。任何一步失敗就以非 0 結束。
+# 韌體的 ESP32 建置與 Docker 映像建置需要額外工具，由 GitHub Actions 執行（見 .github/workflows/ci.yml）。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
+
+step "1/8 安裝相依套件（鎖定版本）"
+pnpm install --frozen-lockfile
+
+step "2/8 合約檢查"
+pnpm contract:check
+
+step "3/8 Lint"
+pnpm lint
+
+step "4/8 型別檢查"
+pnpm typecheck
+
+step "5/8 單元測試"
+pnpm test
+
+step "6/8 建置"
+pnpm build
+
+step "7/8 韌體主機端測試 (g++)"
+mkdir -p firmware/build_host
+g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/lib/iotcore/src \
+  firmware/lib/iotcore/src/*.cpp firmware/test_host/*.cpp -o firmware/build_host/test_host
+firmware/build_host/test_host
+
+step "8/8 冒煙測試：啟動建置後的伺服器"
+PORT="${VERIFY_PORT:-3917}"
+PORT="$PORT" HOST=127.0.0.1 WEB_DIST=packages/web/dist node packages/server/dist/main.js >/dev/null 2>&1 &
+SERVER_PID=$!
+trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+ok=0
+for _ in $(seq 1 50); do
+  if curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/api/health" 2>/dev/null | grep -q '"status":"ok"'; then ok=1; break; fi
+  sleep 0.1
+done
+[ "$ok" = 1 ] || { echo "✗ /api/health 沒有回應"; exit 1; }
+curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/" | grep -q '<div id="app">' || { echo "✗ 首頁沒有回傳前端"; exit 1; }
+echo "伺服器 /api/health 與首頁皆正常"
+
+printf '\n\033[1;32m✓ 全部檢查通過\033[0m\n'
