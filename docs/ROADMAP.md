@@ -109,7 +109,7 @@ M2 的範圍說明：
 - [x] 板子端程式 `firmware/src/main.cpp`：WiFi、MQTT（含離線遺囑）、快閃記憶體、DHT22、蜂鳴器
 - [x] `pio run` 對 esp32、esp32s3、esp32c3 三個目標建置成功（CI），韌體檔上傳為 CI 產物
 - [x] 匯出 Wokwi 模擬檔：`toWokwiDiagram`、下載 API、接線頁的下載連結、`firmware/wokwi.toml` 與範例 `diagram.json`
-- [ ] GitHub Actions 三個 job 通過
+- [x] GitHub Actions 三個 job 通過（run 51759829907；Wokwi 冒煙測試因未設定權杖而略過，見待人工驗收第 5 項）
 
 與 PLAN 的差異：
 
