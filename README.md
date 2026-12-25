@@ -12,8 +12,8 @@
 |---|---|
 | `contract/` | 裝置合約：MQTT 主題、元件 schema、板子目錄（單一事實來源） |
 | `packages/core/` | 共用 TypeScript，瀏覽器與伺服器都用 |
-| `packages/server/` | 伺服器（Fastify）：API、登入、內嵌 MQTT broker、SQLite；之後加入規則引擎 |
-| `packages/web/` | 網頁（Vue 3）：登入、裝置清單、元件操作與模擬；之後加入接線畫布 |
+| `packages/server/` | 伺服器（Fastify）：API、登入、內嵌 MQTT broker、SQLite、規則引擎、通知、歷史 |
+| `packages/web/` | 網頁（Vue 3）：裝置操作與模擬、接線圖、搬到實體板、自動化規則、通知、歷史圖表 |
 | `e2e/` | 端對端測試（Playwright，手機尺寸） |
 | `firmware/` | 通用韌體（PlatformIO，C++） |
 | `scripts/verify.sh` | 一鍵跑完所有檢查 |

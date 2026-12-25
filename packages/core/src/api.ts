@@ -1,6 +1,7 @@
 // 伺服器 API 與即時推播的資料形狀，網頁與伺服器共用。
 import type { BoardDef, ComponentDef, PinFlagDef } from './catalog.js';
 import type { DeviceConfig, HelloMessage, Issue } from './validate.js';
+import type { RuleDefinition } from './rules.js';
 
 export type Runtime = 'virtual' | 'real';
 
@@ -76,4 +77,44 @@ export type LiveMessage =
   | { type: 'device.updated'; deviceId: string; at: number }
   | { type: 'device.deleted'; deviceId: string; at: number }
   | { type: 'component.state'; deviceId: string; componentId: string; state: unknown; at: number }
-  | { type: 'component.event'; deviceId: string; componentId: string; name: string; payload: unknown; at: number };
+  | { type: 'component.event'; deviceId: string; componentId: string; name: string; payload: unknown; at: number }
+  | { type: 'rule.changed'; ruleId: string; at: number }
+  | { type: 'rule.run'; ruleId: string; run: RunView; at: number }
+  | { type: 'notification'; notification: NotificationView; at: number };
+
+// ---------- 規則、通知、歷史 ----------
+
+export interface RunView {
+  id: number;
+  /** 為什麼執行：定時、狀態變化、事件，或使用者手動。 */
+  reason: 'time' | 'state' | 'event' | 'manual';
+  status: 'ok' | 'failed' | 'skipped';
+  /** 失敗或略過的原因（白話）。 */
+  detail: string;
+  startedAt: number;
+  finishedAt: number;
+}
+
+export interface RuleView extends RuleDefinition {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  lastRun: RunView | null;
+}
+
+export interface NotificationView {
+  id: number;
+  title: string;
+  body: string;
+  createdAt: number;
+  read: boolean;
+}
+
+export interface HistoryPoint {
+  /** 這個時間區段的起點（毫秒）。 */
+  at: number;
+  /** 區段內的平均值；開關類的欄位為 0 到 1。 */
+  value: number;
+  min: number;
+  max: number;
+}

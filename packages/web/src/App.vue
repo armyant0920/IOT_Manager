@@ -21,4 +21,11 @@ async function logout() {
   <main>
     <RouterView />
   </main>
+  <nav v-if="signedIn" class="tabbar" aria-label="主選單">
+    <RouterLink to="/" :class="{ current: $route.name === 'devices' || $route.name === 'device' }">裝置</RouterLink>
+    <RouterLink to="/rules" :class="{ current: String($route.name).startsWith('rule') }">規則</RouterLink>
+    <RouterLink to="/notifications" :class="{ current: $route.name === 'notifications' }">
+      通知<span v-if="state.unread > 0" class="badge" :aria-label="`${state.unread} 則未讀`">{{ state.unread > 99 ? '99+' : state.unread }}</span>
+    </RouterLink>
+  </nav>
 </template>

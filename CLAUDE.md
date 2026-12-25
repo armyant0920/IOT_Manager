@@ -21,6 +21,9 @@
 - `firmware/lib/iotcore` 必須能以 C++11 編譯（板子的工具鏈），`verify.sh` 會檢查。
 - `firmware/diagram.json` 由 `toWokwiDiagram` 產生（測試會比對）；改了接線規則或 `wokwi` 對應表後要重新產生。
 - `firmware/lib/iotcore/src/contract_topics.h` 與 `packages/core/src/generated/` 是產生檔，不手改。
+- **規則格式只定義在 `packages/core/src/rules.ts`**（`validateRule`、`describeRule`）。表單、規則引擎、之後的 MCP 都透過它；不要在別處另寫驗證。
+- 規則引擎的狀態觸發是邊緣觸發；改動觸發邏輯時要顧到「建立時已符合不執行」「重啟後不重複執行」（見 `packages/server/test/rules.test.ts`）。
+- 圖表：單一數列、單一座標軸、2px 線、點選顯示數值、附表格檢視（`packages/web/src/components/HistoryChart.vue`）。不要做雙座標軸。
 - WiFi 密碼只在瀏覽器與板子之間傳遞（`packages/web/src/serial.ts`），不可送到伺服器或寫入任何儲存。
 - 無線更新的下載網址必須用板子開通時的伺服器位址（`devices.server_host`），韌體會拒絕其他主機。
 - `e2e/` 的測試檔以序號命名決定順序；`1-dashboard` 假設資料庫是全新的，必須最先執行。

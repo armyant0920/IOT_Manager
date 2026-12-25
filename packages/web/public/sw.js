@@ -49,3 +49,24 @@ self.addEventListener('fetch', (event) => {
     ),
   );
 });
+
+// ---------- 系統通知 ----------
+self.addEventListener('push', (event) => {
+  let data = { title: 'IOT Manager', body: '' };
+  try {
+    data = { ...data, ...event.data.json() };
+  } catch {
+    // 內容不是 JSON 時用預設標題。
+  }
+  event.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: '/icon-192.png', badge: '/icon-192.png', tag: 'iot-manager' }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then((windows) => {
+      const open = windows.find((w) => 'focus' in w);
+      return open ? open.focus().then((w) => w.navigate('/notifications')) : self.clients.openWindow('/notifications');
+    }),
+  );
+});

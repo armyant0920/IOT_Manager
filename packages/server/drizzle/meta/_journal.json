@@ -22,6 +22,13 @@
       "when": 1798190423680,
       "tag": "0002_red_violations",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798193884414,
+      "tag": "0003_fair_arclight",
+      "breakpoints": true
     }
   ]
 }

@@ -13,7 +13,10 @@ import { openDb } from './db/index.js';
 import { DeviceService } from './devices.js';
 import { ApiError } from './errors.js';
 import { loadFirmware } from './firmware.js';
+import { HistoryService } from './history.js';
 import { Hub } from './hub.js';
+import { NotificationService, type PushSender } from './notifications.js';
+import { RuleEngine } from './rules.js';
 import { VirtualRunner } from './virtual-runner.js';
 
 export interface HealthResponse {
@@ -22,12 +25,15 @@ export interface HealthResponse {
   uptimeSec: number;
 }
 
-export type AppConfig = Partial<Pick<ServerConfig, 'webDist' | 'dbPath' | 'mqttPort' | 'host' | 'port' | 'firmwareDir' | 'publicHost'>>;
+export type AppConfig = Partial<Pick<ServerConfig, 'webDist' | 'dbPath' | 'mqttPort' | 'host' | 'port' | 'firmwareDir' | 'publicHost' | 'timeZone'>>;
 
 declare module 'fastify' {
   interface FastifyInstance {
     broker: Broker;
     devices: DeviceService;
+    rules: RuleEngine;
+    notifications: NotificationService;
+    history: HistoryService;
   }
   interface FastifyRequest {
     user: SessionUser | undefined;
@@ -48,7 +54,10 @@ const credentialsBody = {
   },
 } as const;
 
-export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
+export async function buildApp(
+  config: AppConfig = {},
+  opts: { logger?: boolean; pushSender?: PushSender } = {},
+): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ?? false });
   const startedAt = Date.now();
   const firmware = loadFirmware(config.firmwareDir);
@@ -66,9 +75,19 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
   await devices.attach(broker);
   const virtual = new VirtualRunner(devices, broker, hub, app.log);
   await virtual.start();
+  const notifications = new NotificationService(dbHandle.db, hub, opts.pushSender);
+  const history = new HistoryService(dbHandle.db, hub);
+  history.start();
+  const rules = new RuleEngine(dbHandle.db, devices, hub, notifications, config.timeZone ?? 'UTC');
+  rules.start();
   app.decorate('broker', broker);
   app.decorate('devices', devices);
+  app.decorate('rules', rules);
+  app.decorate('notifications', notifications);
+  app.decorate('history', history);
   app.addHook('onClose', async () => {
+    rules.stop();
+    history.stop();
     virtual.stop();
     await broker.close();
     dbHandle.close();
@@ -305,6 +324,82 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
 
   app.post<IdParams>('/api/devices/:id/ota', { schema: { params: idParams } }, async (req, reply) =>
     reply.code(202).send(await devices.sendOta(req.params.id, firmware, httpPort, config.publicHost)),
+  );
+
+  // ---------- 歷史 ----------
+  app.get<{ Params: { id: string; componentId: string }; Querystring: { field: string; hours?: number } }>(
+    '/api/devices/:id/components/:componentId/history',
+    {
+      schema: {
+        params: { type: 'object', required: ['id', 'componentId'], properties: { id: ID_PARAM, componentId: ID_PARAM } },
+        querystring: {
+          type: 'object',
+          required: ['field'],
+          properties: { field: { type: 'string', pattern: '^[A-Za-z][A-Za-z0-9_]{0,31}$' }, hours: { type: 'number', minimum: 0.1, maximum: 720, default: 24 } },
+        },
+      },
+    },
+    async (req) => {
+      devices.get(req.params.id);
+      return { points: history.query(req.params.id, req.params.componentId, req.query.field, req.query.hours ?? 24) };
+    },
+  );
+
+  // ---------- 規則 ----------
+  const ruleParams = { type: 'object', required: ['id'], properties: { id: { type: 'string', pattern: '^rule-[0-9a-f]{10}$' } } } as const;
+  const ruleBody = { type: 'object' } as const; // 內容交給 @iot/core 的 validateRule，才能回傳白話的問題。
+
+  app.get('/api/rules', async () => ({ rules: rules.list(), timeZone: rules.timeZone }));
+  app.post<{ Body: unknown }>('/api/rules', { schema: { body: ruleBody } }, async (req, reply) => reply.code(201).send({ rule: rules.create(req.body) }));
+  app.put<IdParams & { Body: unknown }>('/api/rules/:id', { schema: { params: ruleParams, body: ruleBody } }, async (req) => ({
+    rule: rules.update(req.params.id, req.body),
+  }));
+  app.delete<IdParams>('/api/rules/:id', { schema: { params: ruleParams } }, async (req, reply) => {
+    rules.remove(req.params.id);
+    return reply.code(204).send();
+  });
+  app.post<IdParams>('/api/rules/:id/run', { schema: { params: ruleParams } }, async (req) => ({ run: await rules.runNow(req.params.id) }));
+  app.get<IdParams>('/api/rules/:id/runs', { schema: { params: ruleParams } }, async (req) => ({ runs: rules.runs(req.params.id) }));
+
+  // ---------- 通知 ----------
+  app.get('/api/notifications', async () => notifications.list());
+  app.post('/api/notifications/read', async () => {
+    notifications.markAllRead();
+    return { ok: true };
+  });
+  app.get('/api/push/key', async () => ({ publicKey: notifications.pushKeys().publicKey, subscriptions: notifications.subscriptionCount() }));
+  app.post<{ Body: { subscription: { endpoint: string } } }>(
+    '/api/push/subscriptions',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['subscription'],
+          properties: {
+            subscription: {
+              type: 'object',
+              required: ['endpoint', 'keys'],
+              properties: {
+                endpoint: { type: 'string', pattern: '^https://', maxLength: 1000 },
+                keys: { type: 'object', required: ['p256dh', 'auth'], properties: { p256dh: { type: 'string', maxLength: 200 }, auth: { type: 'string', maxLength: 200 } } },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      notifications.subscribe(req.body.subscription);
+      return reply.code(201).send({ ok: true });
+    },
+  );
+  app.delete<{ Body: { endpoint: string } }>(
+    '/api/push/subscriptions',
+    { schema: { body: { type: 'object', required: ['endpoint'], properties: { endpoint: { type: 'string', maxLength: 1000 } } } } },
+    async (req, reply) => {
+      notifications.unsubscribe(req.body.endpoint);
+      return reply.code(204).send();
+    },
   );
 
   // 下載 Wokwi 模擬檔（diagram.json）：把目前的接線帶到 wokwi.com，用真正的韌體模擬。

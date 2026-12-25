@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const users = sqliteTable('users', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -65,4 +65,64 @@ export const events = sqliteTable('events', {
   name: text('name').notNull(),
   payload: text('payload').notNull(),
   createdAt: integer('created_at').notNull(),
+});
+
+export const rules = sqliteTable('rules', {
+  id: text('id').primaryKey(),
+  /** JSON：RuleDefinition（格式定義在 @iot/core）。 */
+  definition: text('definition').notNull(),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+});
+
+export const ruleRuns = sqliteTable(
+  'rule_runs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    ruleId: text('rule_id')
+      .notNull()
+      .references(() => rules.id, { onDelete: 'cascade' }),
+    reason: text('reason', { enum: ['time', 'state', 'event', 'manual'] }).notNull(),
+    status: text('status', { enum: ['ok', 'failed', 'skipped'] }).notNull(),
+    detail: text('detail').notNull(),
+    startedAt: integer('started_at').notNull(),
+    finishedAt: integer('finished_at').notNull(),
+  },
+  (t) => [index('rule_runs_rule').on(t.ruleId, t.id)],
+);
+
+export const notifications = sqliteTable('notifications', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  createdAt: integer('created_at').notNull(),
+  readAt: integer('read_at'),
+});
+
+/** 感測值與開關狀態的歷史。只在數值改變、或隔一段時間才記一筆。 */
+export const history = sqliteTable(
+  'history',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    deviceId: text('device_id')
+      .notNull()
+      .references(() => devices.id, { onDelete: 'cascade' }),
+    componentId: text('component_id').notNull(),
+    field: text('field').notNull(),
+    value: real('value').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('history_series').on(t.deviceId, t.componentId, t.field, t.at)],
+);
+
+export const pushSubscriptions = sqliteTable('push_subscriptions', {
+  endpoint: text('endpoint').primaryKey(),
+  /** JSON：瀏覽器給的推播訂閱資訊。 */
+  subscription: text('subscription').notNull(),
+  createdAt: integer('created_at').notNull(),
+});
+
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
 });

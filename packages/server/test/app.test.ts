@@ -63,7 +63,7 @@ describe('有設定 WEB_DIST', () => {
 
 describe('loadConfig', () => {
   it('有預設值', () => {
-    expect(loadConfig({})).toEqual({
+    expect(loadConfig({ TZ: '' })).toEqual({
       host: '0.0.0.0',
       port: 3000,
       webDist: undefined,
@@ -71,7 +71,10 @@ describe('loadConfig', () => {
       mqttPort: 1883,
       firmwareDir: undefined,
       publicHost: undefined,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     });
+    expect(loadConfig({ TZ: 'Asia/Taipei' }).timeZone).toBe('Asia/Taipei');
+    expect(() => loadConfig({ TZ: 'Mars/Olympus' })).toThrow(/時區/);
     expect(loadConfig({ FIRMWARE_DIR: '/fw', PUBLIC_HOST: '192.168.1.10' })).toMatchObject({ firmwareDir: '/fw', publicHost: '192.168.1.10' });
     expect(loadConfig({ DATA_DIR: '/data' }).dbPath).toBe('/data/iot-manager.db');
     expect(loadConfig({ DB_PATH: '/x/y.db', DATA_DIR: '/data' }).dbPath).toBe('/x/y.db');

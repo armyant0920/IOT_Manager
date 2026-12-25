@@ -6,8 +6,12 @@ import type {
   ComponentDef,
   DeviceView,
   FirmwareInfo,
+  HistoryPoint,
   Issue,
   LiveMessage,
+  NotificationView,
+  RuleView,
+  RunView,
   Runtime,
   ServerInfo,
 } from '@iot/core';
@@ -22,6 +26,12 @@ export const state = reactive({
   serverInfo: undefined as ServerInfo | undefined,
   devices: [] as DeviceView[],
   devicesLoaded: false,
+  rules: [] as RuleView[],
+  rulesLoaded: false,
+  /** 定時規則依據的時區（伺服器設定）。 */
+  timeZone: '',
+  notifications: [] as NotificationView[],
+  unread: 0,
   live: 'idle' as LiveState,
 });
 
@@ -42,6 +52,10 @@ export async function signOut(): Promise<void> {
   disconnectLive();
   state.devices = [];
   state.devicesLoaded = false;
+  state.rules = [];
+  state.rulesLoaded = false;
+  state.notifications = [];
+  state.unread = 0;
   await loadAuth();
 }
 
@@ -142,12 +156,83 @@ export function simulate(deviceId: string, componentId: string, values: Record<s
   return request('POST', `/api/devices/${deviceId}/components/${componentId}/simulate`, { values });
 }
 
+// ---------- 規則 ----------
+
+export async function loadRules(): Promise<void> {
+  const res = await request<{ rules: RuleView[]; timeZone: string }>('GET', '/api/rules');
+  state.rules = res.rules;
+  state.timeZone = res.timeZone;
+  state.rulesLoaded = true;
+}
+
+export function ruleById(id: string): RuleView | undefined {
+  return state.rules.find((r) => r.id === id);
+}
+
+function upsertRule(rule: RuleView): void {
+  const i = state.rules.findIndex((r) => r.id === rule.id);
+  if (i >= 0) state.rules[i] = rule;
+  else state.rules.push(rule);
+}
+
+/** 新增（id 為 undefined）或修改規則。不合格時丟出 ApiFailure，訊息為白話說明。 */
+export async function saveRule(id: string | undefined, definition: unknown): Promise<RuleView> {
+  const { rule } = await request<{ rule: RuleView }>(id ? 'PUT' : 'POST', id ? `/api/rules/${id}` : '/api/rules', definition);
+  upsertRule(rule);
+  return rule;
+}
+
+export async function deleteRule(id: string): Promise<void> {
+  await request('DELETE', `/api/rules/${id}`);
+  state.rules = state.rules.filter((r) => r.id !== id);
+}
+
+export async function runRule(id: string): Promise<RunView> {
+  return (await request<{ run: RunView }>('POST', `/api/rules/${id}/run`)).run;
+}
+
+// ---------- 通知 ----------
+
+export async function loadNotifications(): Promise<void> {
+  const res = await request<{ notifications: NotificationView[]; unread: number }>('GET', '/api/notifications');
+  state.notifications = res.notifications;
+  state.unread = res.unread;
+}
+
+export async function markNotificationsRead(): Promise<void> {
+  await request('POST', '/api/notifications/read');
+  for (const n of state.notifications) n.read = true;
+  state.unread = 0;
+}
+
+// ---------- 歷史 ----------
+
+export async function loadHistory(deviceId: string, componentId: string, field: string, hours: number): Promise<HistoryPoint[]> {
+  const query = new URLSearchParams({ field, hours: String(hours) });
+  return (await request<{ points: HistoryPoint[] }>('GET', `/api/devices/${deviceId}/components/${componentId}/history?${query}`)).points;
+}
+
 // ---------- 即時推播 ----------
 
 /** 套用一則推播訊息。獨立成函式以便測試。 */
 export function applyLive(message: LiveMessage): void {
   if (message.type === 'device.deleted') {
     state.devices = state.devices.filter((d) => d.id !== message.deviceId);
+    return;
+  }
+  if (message.type === 'notification') {
+    state.notifications.unshift(message.notification);
+    state.unread += 1;
+    return;
+  }
+  if (message.type === 'rule.run') {
+    const rule = ruleById(message.ruleId);
+    if (rule) rule.lastRun = message.run;
+    return;
+  }
+  if (message.type === 'rule.changed') {
+    // 規則可能是在另一支手機上改的；整批重抓最簡單也最不會錯。
+    if (state.rulesLoaded) void loadRules().catch(() => {});
     return;
   }
   if (message.type === 'device.updated') {
@@ -183,7 +268,11 @@ export function connectLive(): void {
     state.live = 'open';
     retryDelay = 500;
     // 斷線期間可能漏掉訊息，重連後整批重抓。
-    if (wasRetry) void loadDevices().catch(() => {});
+    if (wasRetry) {
+      void loadDevices().catch(() => {});
+      void loadNotifications().catch(() => {});
+      if (state.rulesLoaded) void loadRules().catch(() => {});
+    }
   };
   ws.onmessage = (ev) => {
     try {

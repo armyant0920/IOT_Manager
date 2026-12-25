@@ -84,6 +84,8 @@ docker compose up -d --build
 有了 https 之後：
 
 - 手機瀏覽器可以把網站「加到主畫面」，像 App 一樣全螢幕開啟。
+- 手機可以接收系統通知：「通知」分頁 →「在這個裝置開啟」。iPhone 要先加到主畫面，並從主畫面開啟。
+  伺服器所在的電腦需要能連上網際網路（通知是經由 Google／Apple 的推播服務送到手機）。
 - 其他電腦也可以用這個網址做網頁燒錄。
 
 板子不需要裝任何東西：它們留在家裡的網路，繼續用區網 IP 連伺服器。
@@ -121,6 +123,7 @@ FIRMWARE_DIR=firmware-dist PUBLIC_HOST=192.168.1.10 pnpm --filter @iot/server st
 | `PORT` | 3000 | 網頁與 API 的埠 |
 | `MQTT_PORT` | 1883 | 板子連入的埠 |
 | `PUBLIC_HOST` | （無） | 這台伺服器在區網上的位址，給板子用 |
+| `TZ` | 系統時區（Docker 內預設 `Asia/Taipei`） | 定時規則依據的時區，例如 `Asia/Taipei` |
 | `DATA_DIR` | `./data`（Docker 內為 `/data`） | 資料庫所在目錄 |
 | `FIRMWARE_DIR` | （無；Docker 內為 `/app/firmware`） | 韌體檔目錄 |
 | `WEB_DIST` | （無；Docker 內為 `/app/web`） | 前端檔案目錄 |

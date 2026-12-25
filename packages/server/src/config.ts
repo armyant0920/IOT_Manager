@@ -13,6 +13,8 @@ export interface ServerConfig {
   firmwareDir: string | undefined;
   /** 板子與其他裝置用來連到這台伺服器的位址（區網 IP 或主機名稱）；在 Docker 內無法自動得知，需由此指定。 */
   publicHost: string | undefined;
+  /** 定時規則依據的時區（IANA 名稱，例如 Asia/Taipei）。 */
+  timeZone: string;
 }
 
 function parsePort(name: string, raw: string | undefined, fallback: number): number {
@@ -21,6 +23,16 @@ function parsePort(name: string, raw: string | undefined, fallback: number): num
     throw new Error(`${name} 不合法：${raw}`);
   }
   return port;
+}
+
+function parseTimeZone(raw: string | undefined): string {
+  const zone = raw || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+  } catch {
+    throw new Error(`TZ 不是有效的時區：${raw}（請用 Asia/Taipei 這種寫法）`);
+  }
+  return zone;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
@@ -32,5 +44,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     mqttPort: parsePort('MQTT_PORT', env.MQTT_PORT, 1883),
     firmwareDir: env.FIRMWARE_DIR || undefined,
     publicHost: env.PUBLIC_HOST || undefined,
+    timeZone: parseTimeZone(env.TZ),
   };
 }

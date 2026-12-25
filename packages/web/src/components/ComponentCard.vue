@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { acceptsVirtualInput, type ComponentConfig, type DeviceView } from '@iot/core';
+import { acceptsVirtualInput, stateFields, type ComponentConfig, type DeviceView } from '@iot/core';
 import { messageOf } from '../api';
 import { boardOf, componentDef, sendCommand, simulate } from '../store';
+import HistoryChart from './HistoryChart.vue';
 
 const props = defineProps<{ device: DeviceView; component: ComponentConfig }>();
 const emit = defineEmits<{ remove: [] }>();
@@ -13,6 +14,9 @@ const canControl = computed(() => props.device.online);
 const canSimulate = computed(() => props.device.runtime === 'virtual' && acceptsVirtualInput(props.component.type));
 const error = ref('');
 const pending = ref(false);
+const showHistory = ref(false);
+// 原始讀值與比例是同一件事的兩種寫法，圖表只畫比例。
+const historyFields = computed(() => (def.value ? stateFields(def.value).filter((f) => !(props.component.type === 'analog' && f.field === 'raw')) : []));
 
 const pinText = computed(() => {
   const board = boardOf(props.device);
@@ -119,6 +123,17 @@ const numberOf = (ev: Event) => Number((ev.target as HTMLInputElement).value);
     <pre v-else class="small">{{ state }}</pre>
 
     <p v-if="state && !canControl" class="muted small">裝置離線，顯示的是最後一次回報的狀態。</p>
+
+    <button v-if="historyFields.length > 0" class="link history-toggle" type="button" :aria-expanded="showHistory" @click="showHistory = !showHistory">
+      {{ showHistory ? '收起歷史' : '看歷史' }}
+    </button>
+    <template v-if="showHistory">
+      <HistoryChart v-for="f in historyFields" :key="f.field" :device-id="device.id" :component-id="component.id" :field="f" />
+    </template>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
   </article>
 </template>
+
+<style scoped>
+.history-toggle { justify-self: start; }
+</style>

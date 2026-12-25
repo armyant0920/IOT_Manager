@@ -19,11 +19,13 @@
     "aedes": "^2.2.1",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
-    "fastify": "^5.12.10"
+    "fastify": "^5.12.10",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.8",
+    "@types/web-push": "^3.6.4",
     "@types/ws": "^8.18.2",
     "drizzle-kit": "^0.31.11",
     "mqtt": "^5.18.1",

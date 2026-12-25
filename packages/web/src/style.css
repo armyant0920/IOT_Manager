@@ -50,7 +50,7 @@ a { color: var(--accent); }
   background: var(--surface); border-bottom: 1px solid var(--line);
 }
 .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
-main { max-width: 44rem; margin: 0 auto; padding: 1rem 1rem 5rem; display: grid; gap: 1rem; }
+main { max-width: 44rem; margin: 0 auto; padding: 1rem 1rem 7rem; display: grid; gap: 1rem; }
 
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -120,7 +120,7 @@ ul.issues { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem;
 .simbox > .label { color: var(--sim); font-size: 0.8rem; font-weight: 600; }
 
 .fab {
-  position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 4;
+  position: fixed; right: 1rem; bottom: calc(4.2rem + env(safe-area-inset-bottom)); z-index: 4;
   border-radius: 999px; padding: 0.75rem 1.25rem; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
 }
 dialog {
@@ -135,3 +135,20 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 .tabs button[aria-selected='true'] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
 
 a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex;
+  background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar a { flex: 1; text-align: center; padding: 0.8rem 0.5rem; text-decoration: none; color: var(--muted); font-weight: 600; position: relative; }
+.tabbar a.current { color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+.badge { display: inline-block; min-width: 1.2rem; margin-left: 0.3rem; padding: 0 0.3rem; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.75rem; line-height: 1.2rem; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem; margin: 0; display: grid; gap: 0.6rem; min-width: 0; }
+legend { font-size: 0.9rem; font-weight: 600; padding: 0 0.3rem; }
+.days { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.days label { display: inline-flex; align-items: center; justify-content: center; min-width: 2.6rem; min-height: 2.6rem; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.days input { position: absolute; opacity: 0; pointer-events: none; }
+.days label:has(input:checked) { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
+.days label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type='time'] { font: inherit; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); }
+.notice.info { background: color-mix(in srgb, var(--accent) 12%, transparent); }
