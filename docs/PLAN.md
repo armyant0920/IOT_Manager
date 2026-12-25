@@ -1,6 +1,6 @@
 # IOT Manager 重啟計畫
 
-> 狀態：提案（待確認第 9 節的決策點後開工）　·　撰寫日：2026-12-25
+> 狀態：已定案（決策見第 9 節），可開始 M0　·　撰寫日：2026-12-25
 
 ## 1. 一句話目標
 
@@ -80,14 +80,14 @@ Home Assistant + ESPHome 已經能做到「遠端控制一堆 ESP32」的八成�
 
 ```
  手機 / 電腦瀏覽器 (PWA)
-   │  HTTPS + SignalR(即時)
+   │  HTTPS + WebSocket(即時)
    ▼
 ┌──────────────────────────────────────────┐
 │ 伺服器（單一 Docker 容器）                  │
-│  ASP.NET Core ── REST API / SignalR        │
-│  內嵌 MQTT Broker (MQTTnet) ── 裝置驗證/ACL │
+│  Node.js (Fastify) ── REST API / WebSocket │
+│  內嵌 MQTT Broker (Aedes) ── 裝置驗證/ACL   │
 │  規則與排程引擎                             │
-│  SQLite (EF Core) ── 裝置、設定、歷史資料    │
+│  SQLite ── 裝置、設定、歷史資料             │
 └──────────────────────────────────────────┘
    ▲ MQTT（裝置主動連出，伺服器不需知道裝置 IP）
    │
@@ -100,16 +100,42 @@ Home Assistant + ESPHome 已經能做到「遠端控制一堆 ESP32」的八成�
 
 | 層 | 選擇 | 理由 |
 |---|---|---|
-| 後端 | **ASP.NET Core (.NET 10 LTS)** | 延續你熟的 C#，但跨平台、可進 Docker／樹莓派 |
-| 裝置通訊 | **MQTT**，Broker 用 MQTTnet 內嵌在同一個行程 | 少一個要維運的服務；裝置權杖驗證直接用 C# 查資料庫 |
-| 資料庫 | SQLite + EF Core（code-first migration） | 零維運；量大再換 PostgreSQL |
-| 即時推播 | SignalR | 你用過 |
+| 語言 | **TypeScript 全端**（Node.js LTS，pnpm monorepo） | 見下方說明 |
+| 後端 | Fastify + 內嵌 MQTT broker（Aedes） | 單一行程、單一容器；裝置權杖驗證直接查資料庫 |
+| 資料庫 | SQLite + Drizzle ORM（含 migration） | 零維運；量大再換 PostgreSQL |
+| 即時推播 | WebSocket | 瀏覽器即時收狀態 |
 | 前端 | Vue 3 + Vite + TypeScript，PWA、手機優先 | 可加到主畫面、可離線開啟 |
 | 接線畫布 | wokwi-elements（零件圖）+ 自製連線層 | MIT 授權 |
-| 韌體 | Arduino 框架 + PlatformIO，ArduinoJson、PubSubClient/同級 MQTT 函式庫 | 可命令列建置與測試 |
+| 韌體 | C++（Arduino 框架）+ PlatformIO，每個晶片家族一個建置目標 | 可命令列建置與測試 |
 | 部署 | docker compose；外網存取用 Tailscale 或 Cloudflare Tunnel | 不必在路由器開 port |
 
-### 4.2 裝置合約（整個專案的核心）
+**為什麼不用 C#**：這個專案有三塊邏輯必須同時在瀏覽器和伺服器執行——元件定義與型別、接線防呆規則、虛擬裝置的行為。用 TypeScript 這三塊只寫一次、兩邊共用；用 C# 就得在前端用 TypeScript 再寫一遍並永遠保持同步，這正是這類專案最容易出錯的地方。代價是後端你讀起來沒 C# 順，但 TypeScript 的語法與 C# 很接近（同一位設計者），而且你工作上已在用 Vue。
+
+### 4.2 板子目錄（支援多種板子）
+
+平台不綁定單一型號。每種板子是 `contract/boards/` 裡的一個資料檔，描述：
+
+- 晶片家族（決定燒哪個韌體檔）、外觀圖、每支腳的實體位置與板上絲印名稱
+- 每支腳的能力：數位輸入/輸出、ADC、PWM、觸控、I2C/SPI 預設腳
+- 每支腳的限制：只能輸入、開機腳位、被板上元件（快閃記憶體、攝像頭、內建 LED）占用、WiFi 開啟時不可用
+- 板子層級的事實：邏輯電壓、有無 5V 腳、可供電流
+
+接線防呆規則只讀這份資料，所以**新增一種板子＝新增一個資料檔**，不必改程式。裝置開機報到時會回報晶片型號，平台據此列出可能的板子讓你選；在畫布上則是直接從目錄挑板子。
+
+初始目錄與建置目標：
+
+| 板子 | 晶片家族 | 納入時機 |
+|---|---|---|
+| ESP32-DevKitC / NodeMCU-32S（WROOM-32，30 與 38 腳） | esp32 | M1 |
+| ESP32-S3-DevKitC | esp32s3 | M1 |
+| ESP32-C3 SuperMini / DevKitM | esp32c3 | M1 |
+| ESP32-CAM（AI-Thinker） | esp32 | M7（攝像頭元件一起） |
+| NodeMCU / Wemos D1 mini（ESP8266） | esp8266 | M7 |
+| Arduino Uno / Nano（無 WiFi） | avr | 之後：作為 ESP32 的序列擴充板，或僅供畫布模擬 |
+
+你不需要先告訴我型號；實機階段（M5）若手邊的板子不在目錄內，拍板子正反面或給賣場品名，補一個資料檔即可。
+
+### 4.3 裝置合約（整個專案的核心）
 
 實體板子、虛擬裝置、Wokwi 模擬三者**遵守同一份合約**，平台無從分辨也不需分辨。
 
@@ -159,9 +185,11 @@ iot/{deviceId}/ota           平台→裝置  韌體更新網址與雜湊
 ## 6. Repo 結構
 
 ```
-contract/    元件類型的 JSON Schema、MQTT 主題定義（單一事實來源）
-server/      ASP.NET Core：API、MQTT broker、規則引擎、虛擬裝置
-web/         Vue PWA：儀表板、接線畫布、模擬面板、燒錄頁
+contract/    元件類型 schema、板子目錄、MQTT 主題定義（單一事實來源）
+packages/
+  core/      共用 TypeScript：型別、接線防呆規則、虛擬裝置行為（瀏覽器與伺服器共用）
+  server/    Fastify：API、MQTT broker、規則引擎
+  web/       Vue PWA：儀表板、接線畫布、模擬面板、燒錄頁
 firmware/    PlatformIO 通用韌體 + Wokwi 測試設定
 docs/        本計畫、ROADMAP.md、架構決策
 scripts/     verify.sh（一鍵跑完所有檢查）
@@ -175,13 +203,13 @@ legacy/      舊的 MVC 專案（M1 完成後刪除）
 | # | 名稱 | 內容 | 完成條件 |
 |---|---|---|---|
 | **M0** | 地基 | 舊碼移到 `legacy/`；建立上述結構；`CLAUDE.md`；`docs/ROADMAP.md`；`scripts/verify.sh`；GitHub Actions；docker compose 空殼 | `verify.sh` 通過；CI 綠燈 |
-| **M1** | 合約 + 平台核心 | `contract/` schema（relay、switch、dht22、analog、buzzer）；後端：登入、裝置註冊與權杖、內嵌 MQTT、狀態/指令 API、SignalR | 整合測試：一個測試用 MQTT 客戶端扮演裝置，完成報到→收設定→回報狀態→收指令 |
+| **M1** | 合約 + 平台核心 | `contract/` 元件 schema（relay、switch、dht22、analog、buzzer）與板子目錄（esp32、esp32s3、esp32c3）；`packages/core` 型別；後端：登入、裝置註冊與權杖、內嵌 MQTT、狀態/指令 API、WebSocket | 整合測試：一個測試用 MQTT 客戶端扮演裝置，完成報到→收設定→回報狀態→收指令 |
 | **M2** | 虛擬裝置 + 儀表板 | 伺服器端虛擬裝置；手機優先的儀表板（裝置列表、元件卡片、即時狀態、手動控制）；PWA | Playwright 端對端測試：建立虛擬裝置→在手機尺寸畫面切換繼電器→狀態即時更新 |
-| **M3** | 接線畫布 + 防呆 | 拖拉板子與零件、連線、腳位規則檢查、產生設定 JSON 與逐步接線清單、一鍵啟動模擬 | 規則檢查單元測試涵蓋第 5 節所有規則；E2E：畫圖→模擬→操作 |
-| **M4** | 通用韌體 v1 | PlatformIO 專案；WiFi 佈建；MQTT 合約實作；設定存 NVS；M1 的五種元件；匯出 Wokwi `diagram.json` | 韌體邏輯的原生單元測試通過；`pio run` 建置成功；（有 Wokwi token 時）`wokwi-cli` 冒煙測試 |
+| **M3** | 接線畫布 + 防呆 | 拖拉板子與零件、連線、腳位規則檢查、產生設定 JSON 與逐步接線清單、一鍵啟動模擬 | 規則檢查單元測試涵蓋第 5 節所有規則，且對目錄內每種板子都跑過；E2E：畫圖→模擬→操作 |
+| **M4** | 通用韌體 v1 | PlatformIO 專案；WiFi 佈建；MQTT 合約實作；設定存 NVS；M1 的五種元件；匯出 Wokwi `diagram.json` | 韌體邏輯的原生單元測試通過；`pio run` 對 esp32、esp32s3、esp32c3 三個目標都建置成功；（有 Wokwi token 時）`wokwi-cli` 冒煙測試 |
 | **M5** | 上實機 | 網頁燒錄頁（ESP Web Tools）；OTA；部署文件；外網存取 | 建置產物與 manifest 正確；**需要你在實體板子上驗收**（清單見 ROADMAP） |
 | **M6** | 排程與規則 | 定時、條件觸發（「溼度低於 30% 就開水泵 10 秒」）、通知（Web Push）；歷史資料與圖表 | 規則引擎單元測試；E2E 用虛擬裝置驗證觸發 |
-| **M7** | 元件擴充 | 伺服馬達、直流馬達驅動、紅外線學碼/發射、NeoPixel、ESP32-CAM 快照 | 每種元件：schema + 虛擬實作 + 韌體驅動 + 防呆規則 + 測試 |
+| **M7** | 元件擴充 | 伺服馬達、直流馬達驅動、紅外線學碼/發射、NeoPixel、ESP32-CAM 快照；板子目錄加入 ESP32-CAM 與 ESP8266 | 每種元件：schema + 虛擬實作 + 韌體驅動 + 防呆規則 + 測試 |
 | 之後 | 視需要 | Home Assistant MQTT Discovery、積木式規則編輯器、Arduino Uno 作為 ESP32 的擴充板 | — |
 
 ## 8. 用 `/goal` 持續迭代
@@ -207,15 +235,15 @@ legacy/      舊的 MVC 專案（M1 完成後刪除）
 
 `verify.sh` 是關鍵：它把後端測試、前端型別檢查與測試、E2E、合約測試、韌體建置串成一個指令，goal 才有客觀的終點。這就是為什麼 M0 先做它。
 
-## 9. 需要你決定的事
+## 9. 已定案的決策（2026-12-25）
 
-| # | 問題 | 我的建議（不回答就照這個做） |
+| # | 問題 | 決定 |
 |---|---|---|
-| 1 | 後端語言 | **C# / ASP.NET Core**（你熟）。若你想趁機換 TypeScript 全端也可行 |
-| 2 | 伺服器放哪 | **先放家裡**（一台常開的電腦、NAS 或樹莓派跑 Docker）+ Tailscale；之後要搬雲端不需改程式 |
-| 3 | 舊程式 | 移到 `legacy/`，M1 完成後刪除 |
-| 4 | 你有在用 Home Assistant 嗎 | 假設沒有；有的話把 MQTT Discovery 提前 |
-| 5 | 手邊 ESP32 的確切型號（板子背面或賣場品名） | 假設是最常見的 ESP32-DevKitC（WROOM-32, 38 腳）；影響腳位表與防呆規則 |
+| 1 | 語言 | TypeScript 全端（理由見 4.1）；韌體 C++ |
+| 2 | 伺服器 | 放在自己的電腦，Docker 執行；外網存取用 Tailscale |
+| 3 | 舊程式 | M0 移到 `legacy/`，M1 完成後刪除 |
+| 4 | Home Assistant | 目前沒有使用；相容功能排在最後 |
+| 5 | 板子 | 不綁定型號，以板子目錄支援多種板子（見 4.2） |
 
 ## 10. 風險
 
