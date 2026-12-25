@@ -9,6 +9,10 @@ export interface ServerConfig {
   dbPath: string;
   /** 板子連入的 MQTT 埠；null 表示不對外開放（測試用）。0 表示由系統挑一個空的埠。 */
   mqttPort: number | null;
+  /** 韌體檔的目錄（scripts/package-firmware.mjs 的輸出）；未設定時網頁燒錄與無線更新不可用。 */
+  firmwareDir: string | undefined;
+  /** 板子與其他裝置用來連到這台伺服器的位址（區網 IP 或主機名稱）；在 Docker 內無法自動得知，需由此指定。 */
+  publicHost: string | undefined;
 }
 
 function parsePort(name: string, raw: string | undefined, fallback: number): number {
@@ -26,5 +30,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     webDist: env.WEB_DIST || undefined,
     dbPath: env.DB_PATH || join(env.DATA_DIR || './data', 'iot-manager.db'),
     mqttPort: parsePort('MQTT_PORT', env.MQTT_PORT, 1883),
+    firmwareDir: env.FIRMWARE_DIR || undefined,
+    publicHost: env.PUBLIC_HOST || undefined,
   };
 }

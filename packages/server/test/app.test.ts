@@ -69,7 +69,10 @@ describe('loadConfig', () => {
       webDist: undefined,
       dbPath: 'data/iot-manager.db',
       mqttPort: 1883,
+      firmwareDir: undefined,
+      publicHost: undefined,
     });
+    expect(loadConfig({ FIRMWARE_DIR: '/fw', PUBLIC_HOST: '192.168.1.10' })).toMatchObject({ firmwareDir: '/fw', publicHost: '192.168.1.10' });
     expect(loadConfig({ DATA_DIR: '/data' }).dbPath).toBe('/data/iot-manager.db');
     expect(loadConfig({ DB_PATH: '/x/y.db', DATA_DIR: '/data' }).dbPath).toBe('/x/y.db');
   });

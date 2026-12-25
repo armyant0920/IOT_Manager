@@ -31,6 +31,8 @@ export const devices = sqliteTable('devices', {
   /** JSON：ComponentConfig[]（已補上預設值）。 */
   components: text('components').notNull(),
   configVersion: integer('config_version').notNull(),
+  /** 實體板開通時設定的伺服器位址；無線更新的下載網址必須用同一個位址，板子才會接受。 */
+  serverHost: text('server_host'),
   /** JSON：元件代號 → 顯示名稱。 */
   labels: text('labels').notNull().default('{}'),
   online: integer('online', { mode: 'boolean' }).notNull(),

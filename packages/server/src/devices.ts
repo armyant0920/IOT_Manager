@@ -213,14 +213,20 @@ export class DeviceService {
    * 轉回虛擬時作廢權杖並中斷實體板的連線。設定與狀態不變；
    * 報到資料描述的是上一個執行者，換人執行時清掉。
    */
-  setRuntime(id: string, runtime: Runtime): { device: DeviceView; token?: string } {
+  setRuntime(id: string, runtime: Runtime, serverHost?: string): { device: DeviceView; token?: string } {
     const row = this.row(id);
     const now = this.now();
     if (runtime === 'real') {
       const token = newToken();
       this.db
         .update(devices)
-        .set({ runtime, tokenHash: hashToken(token), hello: row.runtime === 'real' ? row.hello : null, updatedAt: now })
+        .set({
+          runtime,
+          tokenHash: hashToken(token),
+          serverHost: serverHost ?? row.serverHost,
+          hello: row.runtime === 'real' ? row.hello : null,
+          updatedAt: now,
+        })
         .where(eq(devices.id, id))
         .run();
       // 權杖換新後，用舊權杖連著的板子必須斷線重連。
@@ -230,7 +236,7 @@ export class DeviceService {
     }
     this.db
       .update(devices)
-      .set({ runtime, tokenHash: null, hello: row.runtime === 'virtual' ? row.hello : null, updatedAt: now })
+      .set({ runtime, tokenHash: null, serverHost: null, hello: row.runtime === 'virtual' ? row.hello : null, updatedAt: now })
       .where(eq(devices.id, id))
       .run();
     this.transport?.disconnect(id);
@@ -256,6 +262,29 @@ export class DeviceService {
       { retain: false, qos: 1 },
     );
     return { commandId };
+  }
+
+  /** 叫實體板下載並換上新韌體。板子只接受來自它開通時那台伺服器的網址。 */
+  async sendOta(id: string, firmware: { version: string; chips: Record<string, { sha256: string }> } | undefined, httpPort: number, fallbackHost: string | undefined): Promise<{ version: string }> {
+    const row = this.row(id);
+    if (!firmware) throw new ApiError(409, 'no_firmware', '這台伺服器上沒有韌體檔，無法更新。');
+    if (row.runtime !== 'real') throw new ApiError(409, 'not_real', `「${row.name}」是虛擬板，沒有韌體可以更新。`);
+    if (!row.online || !this.transport) throw new ApiError(409, 'device_offline', `「${row.name}」目前不在線上，無法更新。`);
+    const hello = row.hello ? (JSON.parse(row.hello) as HelloMessage) : undefined;
+    if (!hello) throw new ApiError(409, 'no_hello', `「${row.name}」還沒有回報它的韌體版本，請稍後再試。`);
+    if (hello.firmware === firmware.version) throw new ApiError(409, 'up_to_date', `「${row.name}」已經是最新版（${firmware.version}）。`);
+    const build = Object.hasOwn(firmware.chips, hello.chip) ? firmware.chips[hello.chip] : undefined;
+    if (!build) throw new ApiError(409, 'unsupported_chip', `沒有適用於這塊板子（${hello.chip}）的韌體檔。`);
+    const host = row.serverHost ?? fallbackHost;
+    if (!host) {
+      throw new ApiError(409, 'unknown_host', '不知道這塊板子是用哪個位址連到伺服器的，無法產生下載網址。請重新開通一次這塊板子。');
+    }
+    await this.transport.publish(
+      topicFor('ota', { deviceId: id }),
+      JSON.stringify({ url: `http://${host}:${httpPort}/firmware/${hello.chip}/firmware.bin`, sha256: build.sha256, version: firmware.version }),
+      { retain: false, qos: 1 },
+    );
+    return { version: firmware.version };
   }
 
   // ---------- 來自 MQTT ----------
@@ -357,6 +386,7 @@ export class DeviceService {
       boardId: row.boardId,
       runtime: row.runtime,
       hasToken: row.tokenHash !== null,
+      serverHost: row.serverHost,
       online: row.online,
       lastSeenAt: row.lastSeenAt,
       config: { version: row.configVersion, components: this.components(row) },

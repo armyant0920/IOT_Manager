@@ -11,6 +11,8 @@ export interface DeviceView {
   runtime: Runtime;
   /** 實體板是否已核發連線權杖。權杖本身只在核發當下回傳一次。 */
   hasToken: boolean;
+  /** 實體板開通時設定的伺服器位址；虛擬板為 null。 */
+  serverHost: string | null;
   online: boolean;
   lastSeenAt: number | null;
   config: DeviceConfig;
@@ -41,6 +43,23 @@ export interface AuthStatus {
   setupRequired: boolean;
   authenticated: boolean;
   username: string | null;
+}
+
+export interface FirmwareInfo {
+  /** 伺服器上有沒有可供燒錄與更新的韌體檔。 */
+  available: boolean;
+  version: string | null;
+  /** 有韌體檔的晶片家族，例如 esp32、esp32s3。 */
+  chips: string[];
+}
+
+export interface ServerInfo {
+  /** 板子連入用的 MQTT 埠。 */
+  mqttPort: number | null;
+  /** 管理者指定的對外位址（PUBLIC_HOST）；沒有則為 null。 */
+  publicHost: string | null;
+  /** 這台伺服器的區網位址（在 Docker 內執行時是容器的位址，不能直接用）。 */
+  addresses: string[];
 }
 
 /** API 失敗時的回應內容。message 是可以直接給使用者看的白話說明。 */

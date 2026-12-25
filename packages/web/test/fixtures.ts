@@ -16,6 +16,7 @@ export function makeDevice(patch: Partial<DeviceView> = {}): DeviceView {
     boardId: 'esp32-devkitc-38',
     runtime: 'virtual',
     hasToken: false,
+    serverHost: null,
     online: true,
     lastSeenAt: 1,
     config: {

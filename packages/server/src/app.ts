@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { networkInterfaces } from 'node:os';
 import { resolve } from 'node:path';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import fastifyCookie from '@fastify/cookie';
@@ -11,6 +12,7 @@ import type { ServerConfig } from './config.js';
 import { openDb } from './db/index.js';
 import { DeviceService } from './devices.js';
 import { ApiError } from './errors.js';
+import { loadFirmware } from './firmware.js';
 import { Hub } from './hub.js';
 import { VirtualRunner } from './virtual-runner.js';
 
@@ -20,7 +22,7 @@ export interface HealthResponse {
   uptimeSec: number;
 }
 
-export type AppConfig = Partial<Pick<ServerConfig, 'webDist' | 'dbPath' | 'mqttPort' | 'host'>>;
+export type AppConfig = Partial<Pick<ServerConfig, 'webDist' | 'dbPath' | 'mqttPort' | 'host' | 'port' | 'firmwareDir' | 'publicHost'>>;
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -49,6 +51,8 @@ const credentialsBody = {
 export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ?? false });
   const startedAt = Date.now();
+  const firmware = loadFirmware(config.firmwareDir);
+  const httpPort = config.port ?? 3000;
 
   const dbHandle = openDb(config.dbPath ?? ':memory:');
   const hub = new Hub();
@@ -221,7 +225,7 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
     async (req) => devices.setConfig(req.params.id, req.body.components, req.body.labels),
   );
 
-  app.post<IdParams & { Body: { runtime: 'virtual' | 'real' } }>(
+  app.post<IdParams & { Body: { runtime: 'virtual' | 'real'; host?: string } }>(
     '/api/devices/:id/runtime',
     {
       schema: {
@@ -230,11 +234,15 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
           type: 'object',
           required: ['runtime'],
           additionalProperties: false,
-          properties: { runtime: { type: 'string', enum: ['virtual', 'real'] } },
+          properties: {
+            runtime: { type: 'string', enum: ['virtual', 'real'] },
+            // 板子將用來連到伺服器的位址（開通時由使用者確認）。
+            host: { type: 'string', minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9.-]+$' },
+          },
         },
       },
     },
-    async (req) => devices.setRuntime(req.params.id, req.body.runtime),
+    async (req) => devices.setRuntime(req.params.id, req.body.runtime, req.body.host),
   );
 
   app.post<{ Params: { id: string; componentId: string }; Body: { name: string; args?: Record<string, unknown> } }>(
@@ -280,6 +288,25 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
     async (req) => ({ events: devices.listEvents(req.params.id, req.query.limit ?? 50) }),
   );
 
+  app.get('/api/firmware', async () => ({
+    available: firmware !== undefined,
+    version: firmware?.version ?? null,
+    chips: Object.keys(firmware?.chips ?? {}),
+  }));
+
+  app.get('/api/server-info', async () => ({
+    mqttPort: broker.port,
+    publicHost: config.publicHost ?? null,
+    addresses: Object.values(networkInterfaces())
+      .flatMap((list) => list ?? [])
+      .filter((a) => a.family === 'IPv4' && !a.internal)
+      .map((a) => a.address),
+  }));
+
+  app.post<IdParams>('/api/devices/:id/ota', { schema: { params: idParams } }, async (req, reply) =>
+    reply.code(202).send(await devices.sendOta(req.params.id, firmware, httpPort, config.publicHost)),
+  );
+
   // 下載 Wokwi 模擬檔（diagram.json）：把目前的接線帶到 wokwi.com，用真正的韌體模擬。
   app.get<IdParams>('/api/devices/:id/wokwi', { schema: { params: idParams } }, async (req, reply) => {
     const device = devices.get(req.params.id);
@@ -302,6 +329,12 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
     socket.on('close', unsubscribe);
     socket.on('error', unsubscribe);
   });
+
+  // ---------- 韌體檔 ----------
+  // 不需登入：板子做無線更新時沒有登入身分，而且韌體本身不含任何機密（權杖是開通時才寫進板子的）。
+  if (config.firmwareDir !== undefined && firmware !== undefined) {
+    await app.register(fastifyStatic, { root: resolve(config.firmwareDir), prefix: '/firmware/', decorateReply: false });
+  }
 
   // ---------- 前端 ----------
 
