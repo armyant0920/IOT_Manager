@@ -1,6 +1,6 @@
 import { createServer, type AddressInfo, type Server } from 'node:net';
 import { Aedes, type Client } from 'aedes';
-import { deviceMayPublish, deviceMaySubscribe, isValidId, parseTopic } from '@iot/core';
+import { TOPICS, deviceMayPublish, deviceMaySubscribe, isValidId, parseTopic } from '@iot/core';
 import type { DeviceService, Transport } from './devices.js';
 
 export interface Broker extends Transport {
@@ -74,22 +74,25 @@ export async function startBroker(
     // 同一個代號重新連線時，舊連線的斷線事件可能晚到，不能把新連線標成離線。
     if (clients.get(client.id) !== client) return;
     clients.delete(client.id);
-    devices.setOnline(client.id, false);
+    devices.handleDisconnect(client.id);
   });
 
   aedes.on('publish', (packet, client) => {
-    if (client === null) return;
     const parsed = parseTopic(packet.topic);
-    if (!parsed || parsed.deviceId !== client.id) return;
+    // 只處理上行訊息。client 為 null 時是平台內部的虛擬板發的；
+    // 實體板則必須是發自己的主題（authorizePublish 已擋過，這裡再確認一次）。
+    if (!parsed || TOPICS[parsed.name].direction !== 'device-to-platform') return;
+    if (client !== null && parsed.deviceId !== client.id) return;
+    const deviceId = parsed.deviceId;
     let accepted = true;
     if (parsed.name === 'hello') {
-      accepted = devices.handleHello(client.id, parseJson(packet.payload));
+      accepted = devices.handleHello(deviceId, parseJson(packet.payload));
     } else if (parsed.name === 'state' && parsed.componentId !== undefined) {
-      accepted = devices.handleState(client.id, parsed.componentId, parseJson(packet.payload));
+      accepted = devices.handleState(deviceId, parsed.componentId, parseJson(packet.payload));
     } else if (parsed.name === 'event' && parsed.componentId !== undefined) {
-      accepted = devices.handleEvent(client.id, parsed.componentId, parseJson(packet.payload));
+      accepted = devices.handleEvent(deviceId, parsed.componentId, parseJson(packet.payload));
     }
-    if (!accepted) opts.log.warn({ deviceId: client.id, topic: packet.topic }, '忽略內容不符合合約的訊息');
+    if (!accepted) opts.log.warn({ deviceId, topic: packet.topic }, '忽略內容不符合合約的訊息');
   });
 
   let server: Server | undefined;
@@ -110,6 +113,17 @@ export async function startBroker(
       new Promise((resolve, reject) => {
         aedes.publish({ cmd: 'publish', topic, payload, qos, retain, dup: false }, (err) =>
           err ? reject(err) : resolve(),
+        );
+      }),
+    subscribe: (filter, handler) =>
+      new Promise((resolve) => {
+        aedes.subscribe(
+          filter,
+          (packet, done) => {
+            handler(packet.topic, packet.payload.toString());
+            done();
+          },
+          resolve,
         );
       }),
     disconnect: (deviceId) => {

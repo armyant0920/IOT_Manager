@@ -1,36 +1,37 @@
 #!/usr/bin/env bash
 # 一鍵執行所有本機可做的檢查。任何一步失敗就以非 0 結束。
 # 韌體的 ESP32 建置與 Docker 映像建置需要額外工具，由 GitHub Actions 執行（見 .github/workflows/ci.yml）。
+# 端對端測試需要 Playwright 的 Chromium：pnpm exec playwright install chromium
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
 
-step "1/8 安裝相依套件（鎖定版本）"
+step "1/9 安裝相依套件（鎖定版本）"
 pnpm install --frozen-lockfile
 
-step "2/8 合約檢查"
+step "2/9 合約檢查"
 pnpm contract:check
 
-step "3/8 Lint"
+step "3/9 Lint"
 pnpm lint
 
-step "4/8 型別檢查"
+step "4/9 型別檢查"
 pnpm typecheck
 
-step "5/8 單元測試"
+step "5/9 單元測試"
 pnpm test
 
-step "6/8 建置"
+step "6/9 建置"
 pnpm build
 
-step "7/8 韌體主機端測試 (g++)"
+step "7/9 韌體主機端測試 (g++)"
 mkdir -p firmware/build_host
 g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/lib/iotcore/src \
   firmware/lib/iotcore/src/*.cpp firmware/test_host/*.cpp -o firmware/build_host/test_host
 firmware/build_host/test_host
 
-step "8/8 冒煙測試：啟動建置後的伺服器"
+step "8/9 冒煙測試：啟動建置後的伺服器"
 PORT="${VERIFY_PORT:-3917}"
 SMOKE_DIR="$(mktemp -d)"
 PORT="$PORT" MQTT_PORT="$((PORT + 1))" HOST=127.0.0.1 DATA_DIR="$SMOKE_DIR" WEB_DIST=packages/web/dist \
@@ -48,5 +49,10 @@ curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/api/auth/status" | grep -q '"set
 [ "$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' "http://127.0.0.1:$PORT/api/devices")" = 401 ] || { echo "✗ 未登入應回 401"; exit 1; }
 curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/" | grep -q '<div id="app">' || { echo "✗ 首頁沒有回傳前端"; exit 1; }
 echo "伺服器啟動、資料庫初始化、登入保護與首頁皆正常"
+
+kill "$SERVER_PID" 2>/dev/null || true
+
+step "9/9 端對端測試（手機尺寸的瀏覽器實際操作）"
+pnpm e2e
 
 printf '\n\033[1;32m✓ 全部檢查通過\033[0m\n'

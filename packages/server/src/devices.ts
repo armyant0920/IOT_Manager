@@ -13,8 +13,11 @@ import {
   validateDeviceConfig,
   type ComponentConfig,
   type DeviceConfig,
+  type DeviceView,
+  type EventView,
   type HelloMessage,
   type Issue,
+  type Runtime,
 } from '@iot/core';
 import { schema, type Db } from './db/index.js';
 import { ApiError, notFound } from './errors.js';
@@ -23,36 +26,14 @@ import { hashToken, newDeviceId, newToken, tokenMatches } from './secrets.js';
 
 const { devices, componentStates, events } = schema;
 
-export type Runtime = 'virtual' | 'real';
-
-export interface DeviceView {
-  id: string;
-  name: string;
-  boardId: string;
-  runtime: Runtime;
-  /** 實體板是否已核發連線權杖。權杖本身只在核發當下回傳一次。 */
-  hasToken: boolean;
-  online: boolean;
-  lastSeenAt: number | null;
-  config: DeviceConfig;
-  hello: HelloMessage | null;
-  states: Record<string, { state: unknown; updatedAt: number }>;
-  createdAt: number;
-  updatedAt: number;
-}
-
-export interface EventView {
-  id: number;
-  componentId: string;
-  name: string;
-  payload: unknown;
-  createdAt: number;
-}
+export type { DeviceView, EventView, Runtime };
 
 /** 對 MQTT 的最小需求，讓裝置邏輯不直接依賴 broker 實作。 */
 export interface Transport {
   publish(topic: string, payload: string, opts: { retain: boolean; qos: 0 | 1 }): Promise<void>;
   disconnect(deviceId: string): void;
+  /** 訂閱主題（可含萬用字元），供平台內部的虛擬板接收下行訊息。 */
+  subscribe(filter: string, handler: (topic: string, payload: string) => void): Promise<void>;
 }
 
 type DeviceRow = typeof devices.$inferSelect;
@@ -106,6 +87,12 @@ export class DeviceService {
       }));
   }
 
+  /** 不存在時回傳 undefined（不丟錯），給內部流程使用。 */
+  find(id: string): DeviceView | undefined {
+    const row = this.db.select().from(devices).where(eq(devices.id, id)).get();
+    return row ? this.toView(row) : undefined;
+  }
+
   // ---------- 管理 ----------
 
   async create(input: { name: string; boardId: string; id?: string | undefined }): Promise<DeviceView> {
@@ -136,7 +123,8 @@ export class DeviceService {
     const row = this.row(id);
     await this.publishConfig(row);
     this.hub.publish({ type: 'device.updated', deviceId: id, at: now });
-    return this.toView(row);
+    // 重新讀取：虛擬板在上面的通知中已經啟動，回傳的資料要反映它已在線。
+    return this.get(id);
   }
 
   async update(id: string, patch: { name?: string | undefined; boardId?: string | undefined }): Promise<{ device: DeviceView; issues: Issue[] }> {
@@ -202,20 +190,29 @@ export class DeviceService {
 
   /**
    * 切換由誰執行這台裝置。轉為實體時核發新權杖（只回傳這一次）；
-   * 轉回虛擬時作廢權杖並中斷實體板的連線。設定與狀態不變。
+   * 轉回虛擬時作廢權杖並中斷實體板的連線。設定與狀態不變；
+   * 報到資料描述的是上一個執行者，換人執行時清掉。
    */
   setRuntime(id: string, runtime: Runtime): { device: DeviceView; token?: string } {
     const row = this.row(id);
     const now = this.now();
     if (runtime === 'real') {
       const token = newToken();
-      this.db.update(devices).set({ runtime, tokenHash: hashToken(token), updatedAt: now }).where(eq(devices.id, id)).run();
+      this.db
+        .update(devices)
+        .set({ runtime, tokenHash: hashToken(token), hello: row.runtime === 'real' ? row.hello : null, updatedAt: now })
+        .where(eq(devices.id, id))
+        .run();
       // 權杖換新後，用舊權杖連著的板子必須斷線重連。
       if (row.runtime === 'real') this.transport?.disconnect(id);
       this.hub.publish({ type: 'device.updated', deviceId: id, at: now });
       return { device: this.get(id), token };
     }
-    this.db.update(devices).set({ runtime, tokenHash: null, updatedAt: now }).where(eq(devices.id, id)).run();
+    this.db
+      .update(devices)
+      .set({ runtime, tokenHash: null, hello: row.runtime === 'virtual' ? row.hello : null, updatedAt: now })
+      .where(eq(devices.id, id))
+      .run();
     this.transport?.disconnect(id);
     this.hub.publish({ type: 'device.updated', deviceId: id, at: now });
     return { device: this.get(id) };
@@ -247,6 +244,12 @@ export class DeviceService {
   authenticate(deviceId: string, token: string): boolean {
     const row = this.db.select().from(devices).where(eq(devices.id, deviceId)).get();
     return row !== undefined && row.runtime === 'real' && row.tokenHash !== null && tokenMatches(token, row.tokenHash);
+  }
+
+  /** 實體板的連線中斷。裝置若已轉回虛擬，在線狀態由虛擬板負責，這裡不動。 */
+  handleDisconnect(deviceId: string): void {
+    const row = this.db.select().from(devices).where(eq(devices.id, deviceId)).get();
+    if (row?.runtime === 'real') this.setOnline(deviceId, false);
   }
 
   setOnline(deviceId: string, online: boolean): void {

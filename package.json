@@ -9,15 +9,18 @@
   "scripts": {
     "dev": "pnpm -r --parallel --filter @iot/server --filter @iot/web dev",
     "lint": "eslint .",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p e2e/tsconfig.json",
     "test": "pnpm -r test",
     "build": "pnpm -r build",
     "contract:gen": "node scripts/contract.mjs gen",
     "contract:check": "node scripts/contract.mjs check",
-    "verify": "bash scripts/verify.sh"
+    "verify": "bash scripts/verify.sh",
+    "e2e": "playwright test --trace off"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
     "ajv": "^8.20.0",
     "eslint": "^10.17.0",
     "eslint-plugin-vue": "^10.14.0",

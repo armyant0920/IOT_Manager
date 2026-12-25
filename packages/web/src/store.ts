@@ -1,0 +1,173 @@
+import { reactive } from 'vue';
+import type {
+  AuthStatus,
+  BoardDef,
+  CatalogResponse,
+  ComponentDef,
+  DeviceView,
+  Issue,
+  LiveMessage,
+} from '@iot/core';
+import { ApiFailure, request } from './api';
+
+export type LiveState = 'idle' | 'connecting' | 'open' | 'retrying';
+
+export const state = reactive({
+  auth: undefined as AuthStatus | undefined,
+  catalog: undefined as CatalogResponse | undefined,
+  devices: [] as DeviceView[],
+  devicesLoaded: false,
+  live: 'idle' as LiveState,
+});
+
+// ---------- 登入 ----------
+
+export async function loadAuth(): Promise<AuthStatus> {
+  state.auth = await request<AuthStatus>('GET', '/api/auth/status');
+  return state.auth;
+}
+
+export async function signIn(mode: 'setup' | 'login', username: string, password: string): Promise<void> {
+  await request('POST', `/api/auth/${mode}`, { username, password });
+  await loadAuth();
+}
+
+export async function signOut(): Promise<void> {
+  await request('POST', '/api/auth/logout');
+  disconnectLive();
+  state.devices = [];
+  state.devicesLoaded = false;
+  await loadAuth();
+}
+
+// ---------- 目錄 ----------
+
+export async function loadCatalog(): Promise<void> {
+  if (!state.catalog) state.catalog = await request<CatalogResponse>('GET', '/api/catalog');
+}
+
+export function boardOf(device: DeviceView): BoardDef | undefined {
+  return state.catalog?.boards.find((b) => b.id === device.boardId);
+}
+
+export function componentDef(type: string): ComponentDef | undefined {
+  return state.catalog?.components.find((c) => c.type === type);
+}
+
+// ---------- 裝置 ----------
+
+function upsert(device: DeviceView): void {
+  const i = state.devices.findIndex((d) => d.id === device.id);
+  if (i >= 0) state.devices[i] = device;
+  else state.devices.push(device);
+}
+
+export function deviceById(id: string): DeviceView | undefined {
+  return state.devices.find((d) => d.id === id);
+}
+
+export async function loadDevices(): Promise<void> {
+  state.devices = (await request<{ devices: DeviceView[] }>('GET', '/api/devices')).devices;
+  state.devicesLoaded = true;
+}
+
+async function refreshDevice(id: string): Promise<void> {
+  try {
+    upsert((await request<{ device: DeviceView }>('GET', `/api/devices/${id}`)).device);
+  } catch (err) {
+    if (err instanceof ApiFailure && err.status === 404) state.devices = state.devices.filter((d) => d.id !== id);
+  }
+}
+
+export async function createDevice(name: string, boardId: string): Promise<DeviceView> {
+  const { device } = await request<{ device: DeviceView }>('POST', '/api/devices', { name, boardId });
+  upsert(device);
+  return device;
+}
+
+export async function deleteDevice(id: string): Promise<void> {
+  await request('DELETE', `/api/devices/${id}`);
+  state.devices = state.devices.filter((d) => d.id !== id);
+}
+
+/** 儲存元件設定；回傳不擋存檔的提醒（警告）。有錯誤時丟出 ApiFailure，其 issues 為問題清單。 */
+export async function saveComponents(id: string, components: unknown[]): Promise<Issue[]> {
+  const { device, issues } = await request<{ device: DeviceView; issues: Issue[] }>('PUT', `/api/devices/${id}/config`, { components });
+  upsert(device);
+  return issues;
+}
+
+export function sendCommand(deviceId: string, componentId: string, name: string, args: Record<string, unknown> = {}): Promise<unknown> {
+  return request('POST', `/api/devices/${deviceId}/components/${componentId}/commands`, { name, args });
+}
+
+export function simulate(deviceId: string, componentId: string, values: Record<string, unknown>): Promise<unknown> {
+  return request('POST', `/api/devices/${deviceId}/components/${componentId}/simulate`, { values });
+}
+
+// ---------- 即時推播 ----------
+
+/** 套用一則推播訊息。獨立成函式以便測試。 */
+export function applyLive(message: LiveMessage): void {
+  if (message.type === 'device.deleted') {
+    state.devices = state.devices.filter((d) => d.id !== message.deviceId);
+    return;
+  }
+  if (message.type === 'device.updated') {
+    void refreshDevice(message.deviceId);
+    return;
+  }
+  const device = deviceById(message.deviceId);
+  if (!device) return;
+  if (message.type === 'device.online') {
+    device.online = message.online;
+    device.lastSeenAt = message.at;
+  } else if (message.type === 'device.hello') {
+    device.hello = message.hello;
+  } else if (message.type === 'component.state') {
+    device.states[message.componentId] = { state: message.state, updatedAt: message.at };
+  }
+}
+
+let socket: WebSocket | undefined;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let retryDelay = 500;
+let wanted = false;
+
+export function connectLive(): void {
+  wanted = true;
+  if (socket) return;
+  state.live = state.live === 'retrying' ? 'retrying' : 'connecting';
+  const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`;
+  const ws = new WebSocket(url);
+  socket = ws;
+  ws.onopen = () => {
+    const wasRetry = state.live === 'retrying';
+    state.live = 'open';
+    retryDelay = 500;
+    // 斷線期間可能漏掉訊息，重連後整批重抓。
+    if (wasRetry) void loadDevices().catch(() => {});
+  };
+  ws.onmessage = (ev) => {
+    try {
+      applyLive(JSON.parse(String(ev.data)) as LiveMessage);
+    } catch {
+      // 忽略看不懂的訊息。
+    }
+  };
+  ws.onclose = () => {
+    if (socket === ws) socket = undefined;
+    if (!wanted) return;
+    state.live = 'retrying';
+    retryTimer = setTimeout(connectLive, retryDelay);
+    retryDelay = Math.min(retryDelay * 2, 10_000);
+  };
+}
+
+export function disconnectLive(): void {
+  wanted = false;
+  clearTimeout(retryTimer);
+  socket?.close();
+  socket = undefined;
+  state.live = 'idle';
+}

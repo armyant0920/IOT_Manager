@@ -12,7 +12,8 @@
 | `contract/` | 裝置合約：MQTT 主題、元件 schema、板子目錄（單一事實來源） |
 | `packages/core/` | 共用 TypeScript，瀏覽器與伺服器都用 |
 | `packages/server/` | 伺服器（Fastify）：API、登入、內嵌 MQTT broker、SQLite；之後加入規則引擎 |
-| `packages/web/` | 網頁（Vue 3）：儀表板，之後加入接線畫布與模擬 |
+| `packages/web/` | 網頁（Vue 3）：登入、裝置清單、元件操作與模擬；之後加入接線畫布 |
+| `e2e/` | 端對端測試（Playwright，手機尺寸） |
 | `firmware/` | 通用韌體（PlatformIO，C++） |
 | `scripts/verify.sh` | 一鍵跑完所有檢查 |
 
@@ -23,7 +24,8 @@
 ```bash
 pnpm install
 pnpm dev          # 伺服器 :3000 + 網頁 :5173（有熱更新）
-pnpm verify       # 合約檢查、lint、型別、測試、建置、韌體主機端測試、冒煙測試
+pnpm exec playwright install chromium   # 只需一次，端對端測試用
+pnpm verify       # 合約檢查、lint、型別、測試、建置、韌體主機端測試、冒煙測試、端對端測試
 ```
 
 ## 在自己的電腦上執行
@@ -34,7 +36,7 @@ pnpm verify       # 合約檢查、lint、型別、測試、建置、韌體主�
 docker compose up -d --build
 ```
 
-然後開 <http://localhost:3000>。資料庫存在 Docker 的 `iot-data` 磁碟區，重建容器不會遺失。
+然後開 <http://localhost:3000>。第一次開啟會請你建立管理者帳號；接著按「新增虛擬板」，不需要任何硬體就能接上元件操作。資料庫存在 Docker 的 `iot-data` 磁碟區，重建容器不會遺失。
 
 | 埠 | 用途 |
 |---|---|

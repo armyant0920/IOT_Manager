@@ -4,7 +4,7 @@ import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', 'legacy/**', 'firmware/**', '**/coverage/**'] },
+  { ignores: ['**/dist/**', '**/node_modules/**', 'firmware/**', '**/coverage/**', 'test-results/**', 'playwright-report/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...vue.configs['flat/recommended'],
@@ -15,6 +15,14 @@ export default tseslint.config(
   {
     files: ['packages/web/**'],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['packages/web/public/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
+    files: ['e2e/**', 'playwright.config.ts'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['packages/server/**', 'scripts/**', '*.js'],

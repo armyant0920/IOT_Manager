@@ -8,6 +8,7 @@
 - `bash scripts/verify.sh` — **完成任何工作前都要跑，結束碼必須是 0**
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` — 個別步驟
 - `pnpm --filter @iot/server test`（或 `@iot/core`、`@iot/web`）— 單一套件
+- `pnpm build && pnpm e2e` — 端對端測試（Playwright，手機尺寸；會啟動建置後的伺服器並用全新資料庫）。截圖輸出到 `test-results/screenshots/`
 - `pnpm contract:gen` — 改了 `contract/` 後重新產生衍生檔（韌體標頭、`packages/core/src/generated/contract.ts`）
 - `pnpm --filter @iot/server db:generate` — 改了 `packages/server/src/db/schema.ts` 後產生 migration（已發布的 migration 不修改，只新增）
 
@@ -21,6 +22,8 @@
 - 密碼、權杖只存雜湊；權杖只在核發當下回傳一次，不寫進 log。
 - 每個功能都要有測試；不得為了通過而略過、停用或刪除測試。
 - 需要實體板子或外部帳號才能驗證的項目，在 ROADMAP 標「待人工驗收」並寫明如何驗收。
+- 新增元件類型時，除了 `contract/components/`，還要在 `packages/core/src/virtual.ts` 加上虛擬行為、在 `packages/web/src/components/ComponentCard.vue` 加上顯示方式（測試會檢查前者）。
+- `@playwright/test` 釘在 1.63.0，與這個雲端環境預裝的 Chromium 相符；升級會導致本機找不到瀏覽器。
 - TypeScript 釘在 6.x：`typescript-eslint` 與 `vue-tsc` 尚不支援 7。升級前先確認兩者都支援。
 - 使用者介面文字、文件、程式註解用繁體中文；識別字用英文。
 - 使用者不熟電路：錯誤訊息與接線說明要用白話，講「接到板子上標示 26 的腳」，不要只丟術語。

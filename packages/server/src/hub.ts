@@ -1,13 +1,7 @@
 import { EventEmitter } from 'node:events';
+import type { LiveMessage } from '@iot/core';
 
-/** 推播給瀏覽器的即時訊息。 */
-export type LiveMessage =
-  | { type: 'device.online'; deviceId: string; online: boolean; at: number }
-  | { type: 'device.hello'; deviceId: string; hello: unknown; at: number }
-  | { type: 'device.updated'; deviceId: string; at: number }
-  | { type: 'device.deleted'; deviceId: string; at: number }
-  | { type: 'component.state'; deviceId: string; componentId: string; state: unknown; at: number }
-  | { type: 'component.event'; deviceId: string; componentId: string; name: string; payload: unknown; at: number };
+export type { LiveMessage };
 
 /** 伺服器內部的訊息匯流排：裝置層發布，WebSocket 層訂閱。 */
 export class Hub {

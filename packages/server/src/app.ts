@@ -12,6 +12,7 @@ import { openDb } from './db/index.js';
 import { DeviceService } from './devices.js';
 import { ApiError } from './errors.js';
 import { Hub } from './hub.js';
+import { VirtualRunner } from './virtual-runner.js';
 
 export interface HealthResponse {
   status: 'ok';
@@ -59,9 +60,12 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
     log: app.log,
   });
   await devices.attach(broker);
+  const virtual = new VirtualRunner(devices, broker, hub, app.log);
+  await virtual.start();
   app.decorate('broker', broker);
   app.decorate('devices', devices);
   app.addHook('onClose', async () => {
+    virtual.stop();
     await broker.close();
     dbHandle.close();
   });
@@ -248,6 +252,21 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
     },
     async (req, reply) =>
       reply.code(202).send(await devices.sendCommand(req.params.id, req.params.componentId, req.body.name, req.body.args ?? {})),
+  );
+
+  // 模擬外界變化（按下按鈕、溫度改變）。只有虛擬板可用。
+  app.post<{ Params: { id: string; componentId: string }; Body: { values: Record<string, unknown> } }>(
+    '/api/devices/:id/components/:componentId/simulate',
+    {
+      schema: {
+        params: { type: 'object', required: ['id', 'componentId'], properties: { id: ID_PARAM, componentId: ID_PARAM } },
+        body: { type: 'object', required: ['values'], additionalProperties: false, properties: { values: { type: 'object' } } },
+      },
+    },
+    async (req) => {
+      virtual.setInput(req.params.id, req.params.componentId, req.body.values);
+      return { ok: true };
+    },
   );
 
   app.get<IdParams & { Querystring: { limit?: number } }>(

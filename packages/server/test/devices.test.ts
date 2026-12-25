@@ -20,7 +20,7 @@ describe('目錄', () => {
 });
 
 describe('裝置管理', () => {
-  it('新增的裝置是虛擬板、離線、設定為空', async () => {
+  it('新增的裝置是虛擬板、立即在線、設定為空', async () => {
     const { status, body } = await t.api('POST', '/api/devices', { name: '客廳', boardId: BOARD });
     expect(status).toBe(201);
     expect(body.device).toMatchObject({
@@ -28,7 +28,7 @@ describe('裝置管理', () => {
       boardId: BOARD,
       runtime: 'virtual',
       hasToken: false,
-      online: false,
+      online: true,
       config: { version: 1, components: [] },
       states: {},
     });
@@ -150,13 +150,15 @@ describe('虛擬／實體切換', () => {
   });
 });
 
-describe('指令（裝置離線時）', () => {
+describe('指令', () => {
   beforeEach(async () => {
     await t.api('POST', '/api/devices', { name: '客廳', boardId: BOARD, id: 'd1' });
     await t.api('PUT', '/api/devices/d1/config', { components: [{ id: 'lamp', type: 'relay', pins: { signal: 26 } }] });
   });
 
   it('先檢查指令本身，再檢查是否在線', async () => {
+    // 轉為實體但沒有板子連上來 → 離線。
+    await t.api('POST', '/api/devices/d1/runtime', { runtime: 'real' });
     const url = '/api/devices/d1/components/lamp/commands';
     expect((await t.api('POST', url, { name: 'explode' })).status).toBe(422);
     expect((await t.api('POST', url, { name: 'set', args: { on: 'yes' } })).status).toBe(422);

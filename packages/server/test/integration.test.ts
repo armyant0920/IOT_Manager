@@ -81,7 +81,7 @@ describe('完整流程', () => {
     // 回報狀態。
     client.publish(topicFor('state', { deviceId: 'd1', componentId: 'lamp' }), JSON.stringify({ on: false }), { qos: 1, retain: true });
     client.publish(topicFor('state', { deviceId: 'd1', componentId: 'room' }), JSON.stringify({ temperature: 23.5, humidity: 61 }), { qos: 1, retain: true });
-    await waitFor(async () => (await getDevice('d1')).states.room, '收到溫溼度');
+    await waitFor(async () => (await getDevice('d1')).states.room.state.temperature === 23.5, '收到溫溼度');
     const states = (await getDevice('d1')).states;
     expect(states.lamp.state).toEqual({ on: false });
     expect(states.room.state).toEqual({ temperature: 23.5, humidity: 61 });
@@ -139,8 +139,12 @@ describe('連線驗證', () => {
 
     await t.api('POST', '/api/devices/d1/runtime', { runtime: 'virtual' });
     await waitFor(() => closed, '連線被中斷');
-    await waitFor(async () => (await getDevice('d1')).online === false, '標為離線');
     await expect(connectDevice(port, 'd1', token)).rejects.toThrow();
+    // 實體板的斷線事件不可把已接手的虛擬板標成離線。
+    await new Promise((r) => setTimeout(r, 100));
+    const d = await getDevice('d1');
+    expect(d).toMatchObject({ runtime: 'virtual', online: true });
+    expect(d.hello.firmware).toBe('virtual');
   });
 
   it('刪除裝置時踢掉連線', async () => {
@@ -194,9 +198,11 @@ describe('權限隔離', () => {
     const attacker = await device('d1', token1);
     attacker.on('error', () => {});
 
+    // d2 的燈原本是關的（建立時由虛擬板回報的初始狀態）。
+    expect((await getDevice('d2')).states.lamp.state).toEqual({ on: false });
     attacker.publish('iot/d2/state/lamp', JSON.stringify({ on: true }), { qos: 0 });
     await new Promise((r) => setTimeout(r, 150));
-    expect((await getDevice('d2')).states).toEqual({});
+    expect((await getDevice('d2')).states.lamp.state).toEqual({ on: false });
 
     // 下行主題（即使是自己的）也不允許裝置發布。
     const self = await device('d1', token1);
@@ -226,9 +232,12 @@ describe('不符合合約的訊息', () => {
     client.publish('iot/d1/hello', JSON.stringify({ firmware: 'x' }), { qos: 1 });
     // 最後送一筆合法的當作同步點。
     await client.publishAsync('iot/d1/state/room', JSON.stringify({ temperature: 20, humidity: 50 }), { qos: 1 });
-    await waitFor(async () => (await getDevice('d1')).states.room, '合法狀態寫入');
+    await waitFor(async () => (await getDevice('d1')).states.room.state.temperature === 20, '合法狀態寫入');
     const d = await getDevice('d1');
-    expect(Object.keys(d.states)).toEqual(['room']);
+    // 其餘元件仍是轉為實體前的狀態，沒有被不合格的訊息改掉。
+    expect(d.states.lamp.state).toEqual({ on: false });
+    expect(d.states.door.state).toEqual({ on: false });
+    expect(Object.keys(d.states).sort()).toEqual(['door', 'lamp', 'room']);
     expect(d.hello).toBeNull();
     expect((await t.api('GET', '/api/devices/d1/events')).body.events).toEqual([]);
   });
