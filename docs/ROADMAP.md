@@ -55,7 +55,7 @@ M1 的範圍說明：
 - [x] 即時更新（WebSocket，斷線自動重連）
 - [x] 手機優先的版面、深色模式、可加到主畫面（manifest + service worker）
 - [x] 端對端測試（Playwright，手機尺寸）：建立帳號→新增虛擬板→接元件→操作→即時更新，已納入 `verify.sh`
-- [ ] GitHub Actions 三個 job 通過
+- [x] GitHub Actions 三個 job 通過（run 51732576308）
 
 M2 的範圍說明：
 
