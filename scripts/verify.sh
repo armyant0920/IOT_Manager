@@ -58,6 +58,8 @@ curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/api/auth/status" | grep -q '"set
 curl -fsS --noproxy '*' "http://127.0.0.1:$PORT/" | grep -q '<div id="app">' || { echo "✗ 首頁沒有回傳前端"; exit 1; }
 echo "伺服器啟動、資料庫初始化、登入保護與首頁皆正常"
 
+# Claude 桌面版的擴充套件：用打包好的檔案，以它實際被執行的方式（stdio）對這台伺服器操作一輪。
+node packages/mcp/scripts/smoke.mjs "http://127.0.0.1:$PORT"
 kill "$SERVER_PID" 2>/dev/null || true
 
 step "9/9 端對端測試（手機尺寸的瀏覽器實際操作）"

@@ -6,6 +6,7 @@ import LoginView from './views/LoginView.vue';
 import NotificationsView from './views/NotificationsView.vue';
 import RuleEditView from './views/RuleEditView.vue';
 import RulesView from './views/RulesView.vue';
+import SettingsView from './views/SettingsView.vue';
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -16,6 +17,7 @@ export const router = createRouter({
     { path: '/rules/new', name: 'rule-new', component: RuleEditView },
     { path: '/rules/:id', name: 'rule-edit', component: RuleEditView, props: true },
     { path: '/notifications', name: 'notifications', component: NotificationsView },
+    { path: '/settings', name: 'settings', component: SettingsView },
     { path: '/login', name: 'login', component: LoginView },
     { path: '/:rest(.*)*', redirect: '/' },
   ],

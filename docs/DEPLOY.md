@@ -90,6 +90,10 @@ docker compose up -d --build
 
 板子不需要裝任何東西：它們留在家裡的網路，繼續用區網 IP 連伺服器。
 
+## 讓 Claude 幫你操作
+
+見 [`AI.md`](AI.md)：在網站的「設定」分頁下載擴充套件、產生連線權杖，就能在 Claude 桌面版用說的新增裝置與規則。
+
 ## 6. 備份與還原
 
 ```bash
@@ -126,4 +130,5 @@ FIRMWARE_DIR=firmware-dist PUBLIC_HOST=192.168.1.10 pnpm --filter @iot/server st
 | `TZ` | 系統時區（Docker 內預設 `Asia/Taipei`） | 定時規則依據的時區，例如 `Asia/Taipei` |
 | `DATA_DIR` | `./data`（Docker 內為 `/data`） | 資料庫所在目錄 |
 | `FIRMWARE_DIR` | （無；Docker 內為 `/app/firmware`） | 韌體檔目錄 |
+| `EXTENSION_FILE` | （無；Docker 內為 `/app/extension/iot-manager.mcpb`） | Claude 桌面版擴充套件的檔案，供「設定」分頁下載 |
 | `WEB_DIST` | （無；Docker 內為 `/app/web`） | 前端檔案目錄 |

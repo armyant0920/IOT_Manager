@@ -29,6 +29,13 @@
       "when": 1798193884414,
       "tag": "0003_fair_arclight",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798197231370,
+      "tag": "0004_flippant_squadron_supreme",
+      "breakpoints": true
     }
   ]
 }

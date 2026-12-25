@@ -19,6 +19,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/core/package.json packages/core/
 COPY packages/server/package.json packages/server/
 COPY packages/web/package.json packages/web/
+COPY packages/mcp/package.json packages/mcp/
 RUN pnpm install --frozen-lockfile
 COPY contract contract
 COPY packages packages
@@ -26,7 +27,8 @@ RUN pnpm build \
  && pnpm --filter @iot/server deploy --prod --legacy /out/server \
  && cp -r packages/server/dist /out/server/dist \
  && cp -r packages/server/drizzle /out/server/drizzle \
- && cp -r packages/web/dist /out/web
+ && cp -r packages/web/dist /out/web \
+ && mkdir -p /out/extension && cp packages/mcp/dist/iot-manager.mcpb /out/extension/
 # 把韌體整理成伺服器提供的格式（manifest、各晶片的燒錄檔與更新檔）。
 COPY scripts/package-firmware.mjs scripts/
 COPY firmware/lib/iotcore/src/iot_device.h firmware/lib/iotcore/src/
@@ -34,13 +36,15 @@ COPY --from=firmware /src/firmware/.pio/build /fw-build
 RUN node scripts/package-firmware.mjs /fw-build /out/firmware
 
 FROM node:22-slim
-ENV NODE_ENV=production PORT=3000 MQTT_PORT=1883 WEB_DIST=/app/web DATA_DIR=/data FIRMWARE_DIR=/app/firmware
+ENV NODE_ENV=production PORT=3000 MQTT_PORT=1883 WEB_DIST=/app/web DATA_DIR=/data FIRMWARE_DIR=/app/firmware \
+    EXTENSION_FILE=/app/extension/iot-manager.mcpb
 WORKDIR /app
 COPY --from=build /out/server/node_modules node_modules
 COPY --from=build /out/server/dist dist
 COPY --from=build /out/server/drizzle drizzle
 COPY --from=build /out/web web
 COPY --from=build /out/firmware firmware
+COPY --from=build /out/extension extension
 # 資料庫放在 /data（docker-compose 會掛上具名磁碟區）。
 RUN mkdir /data && chown node:node /data
 VOLUME /data

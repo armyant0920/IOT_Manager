@@ -25,7 +25,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['packages/server/**', 'scripts/**', '*.js'],
+    files: ['packages/server/**', 'packages/mcp/**', 'scripts/**', '*.js'],
     languageOptions: { globals: globals.node },
   },
   {

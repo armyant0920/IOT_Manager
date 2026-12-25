@@ -8,3 +8,4 @@ export * from './pins.js';
 export * from './wiring.js';
 export * from './wokwi.js';
 export * from './rules.js';
+export * from './guide.js';

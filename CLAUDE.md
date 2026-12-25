@@ -9,6 +9,7 @@
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` — 個別步驟
 - `pnpm --filter @iot/server test`（或 `@iot/core`、`@iot/web`）— 單一套件
 - `pnpm build && pnpm e2e` — 端對端測試（Playwright，手機尺寸；會啟動建置後的伺服器並用全新資料庫）。截圖輸出到 `test-results/screenshots/`
+- `pnpm --filter @iot/mcp build` — 產生擴充套件（`packages/mcp/dist/iot-manager.mcpb`）；`pnpm build` 會一併執行
 - `pnpm contract:gen` — 改了 `contract/` 後重新產生衍生檔（韌體標頭、`packages/core/src/generated/contract.ts`）
 - `pnpm --filter @iot/server db:generate` — 改了 `packages/server/src/db/schema.ts` 後產生 migration（已發布的 migration 不修改，只新增）
 
@@ -24,6 +25,9 @@
 - **規則格式只定義在 `packages/core/src/rules.ts`**（`validateRule`、`describeRule`）。表單、規則引擎、之後的 MCP 都透過它；不要在別處另寫驗證。
 - 規則引擎的狀態觸發是邊緣觸發；改動觸發邏輯時要顧到「建立時已符合不執行」「重啟後不重複執行」（見 `packages/server/test/rules.test.ts`）。
 - 圖表：單一數列、單一座標軸、2px 線、點選顯示數值、附表格檢視（`packages/web/src/components/HistoryChart.vue`）。不要做雙座標軸。
+- **`packages/mcp`（Claude 桌面版擴充套件）不做驗證或權限判斷**，一律呼叫伺服器 API。新增 API 時想清楚 AI 助理該不該能用：不該的話加進 `packages/server/src/app.ts` 的 `TOKEN_FORBIDDEN`，並在 `test/tokens.test.ts` 補上。
+- 給 AI 的說明由 `packages/core/src/guide.ts` 產生；改規則格式時，說明裡的範例必須仍能通過 `validateRule`（有測試）。
+- MCP 橋接程式不可寫 stdout（那是協定用的），訊息寫 stderr。
 - WiFi 密碼只在瀏覽器與板子之間傳遞（`packages/web/src/serial.ts`），不可送到伺服器或寫入任何儲存。
 - 無線更新的下載網址必須用板子開通時的伺服器位址（`devices.server_host`），韌體會拒絕其他主機。
 - `e2e/` 的測試檔以序號命名決定順序；`1-dashboard` 假設資料庫是全新的，必須最先執行。

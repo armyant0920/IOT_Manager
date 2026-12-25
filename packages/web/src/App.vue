@@ -27,5 +27,6 @@ async function logout() {
     <RouterLink to="/notifications" :class="{ current: $route.name === 'notifications' }">
       通知<span v-if="state.unread > 0" class="badge" :aria-label="`${state.unread} 則未讀`">{{ state.unread > 99 ? '99+' : state.unread }}</span>
     </RouterLink>
+    <RouterLink to="/settings" :class="{ current: $route.name === 'settings' }">設定</RouterLink>
   </nav>
 </template>

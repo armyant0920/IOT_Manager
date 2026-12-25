@@ -13,6 +13,8 @@ export interface ServerConfig {
   firmwareDir: string | undefined;
   /** 板子與其他裝置用來連到這台伺服器的位址（區網 IP 或主機名稱）；在 Docker 內無法自動得知，需由此指定。 */
   publicHost: string | undefined;
+  /** Claude 桌面版擴充套件（.mcpb）的檔案路徑；未設定時網站不提供下載。 */
+  extensionFile: string | undefined;
   /** 定時規則依據的時區（IANA 名稱，例如 Asia/Taipei）。 */
   timeZone: string;
 }
@@ -44,6 +46,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     mqttPort: parsePort('MQTT_PORT', env.MQTT_PORT, 1883),
     firmwareDir: env.FIRMWARE_DIR || undefined,
     publicHost: env.PUBLIC_HOST || undefined,
+    extensionFile: env.EXTENSION_FILE || undefined,
     timeZone: parseTimeZone(env.TZ),
   };
 }

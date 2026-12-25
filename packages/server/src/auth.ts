@@ -3,7 +3,7 @@ import { schema, type Db } from './db/index.js';
 import { ApiError } from './errors.js';
 import { hashPassword, hashToken, newToken, verifyPassword } from './secrets.js';
 
-const { users, sessions } = schema;
+const { users, sessions, apiTokens } = schema;
 
 export const SESSION_COOKIE = 'iot_session';
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -13,7 +13,18 @@ const FAILURE_WINDOW_MS = 10 * 60 * 1000;
 export interface SessionUser {
   id: number;
   username: string;
+  /** 這次請求是用什麼登入的。用連線權杖時，部分操作不開放。 */
+  via: 'session' | 'token';
 }
+
+export interface ApiTokenView {
+  id: number;
+  name: string;
+  createdAt: number;
+  lastUsedAt: number | null;
+}
+
+export const API_TOKEN_PREFIX = 'iotm_';
 
 export class AuthService {
   /** 登入失敗紀錄：來源位址 → 失敗時間。只放記憶體，重啟即清空。 */
@@ -36,7 +47,7 @@ export class AuthService {
       .values({ username, passwordHash: await hashPassword(password), createdAt: this.now() })
       .returning({ id: users.id })
       .get();
-    const user = { id: row.id, username };
+    const user: SessionUser = { id: row.id, username, via: 'session' };
     return { token: this.createSession(user.id), user };
   }
 
@@ -56,7 +67,7 @@ export class AuthService {
       throw new ApiError(401, 'bad_credentials', '帳號或密碼不正確。');
     }
     this.failures.delete(source);
-    return { token: this.createSession(row.id), user: { id: row.id, username: row.username } };
+    return { token: this.createSession(row.id), user: { id: row.id, username: row.username, via: 'session' } };
   }
 
   logout(token: string): void {
@@ -72,7 +83,45 @@ export class AuthService {
       .where(eq(sessions.tokenHash, hashToken(token)))
       .get();
     if (!row || row.expiresAt <= this.now()) return undefined;
-    return { id: row.id, username: row.username };
+    return { id: row.id, username: row.username, via: 'session' };
+  }
+
+  // ---------- 連線權杖 ----------
+
+  listApiTokens(): ApiTokenView[] {
+    return this.db
+      .select({ id: apiTokens.id, name: apiTokens.name, createdAt: apiTokens.createdAt, lastUsedAt: apiTokens.lastUsedAt })
+      .from(apiTokens)
+      .orderBy(apiTokens.id)
+      .all();
+  }
+
+  /** 產生新的連線權杖。權杖本身只在這裡回傳一次，資料庫只存雜湊。 */
+  createApiToken(userId: number, name: string): { token: string; view: ApiTokenView } {
+    const token = `${API_TOKEN_PREFIX}${newToken()}`;
+    const createdAt = this.now();
+    const row = this.db.insert(apiTokens).values({ name, tokenHash: hashToken(token), userId, createdAt }).returning({ id: apiTokens.id }).get();
+    return { token, view: { id: row.id, name, createdAt, lastUsedAt: null } };
+  }
+
+  revokeApiToken(id: number): boolean {
+    return this.db.delete(apiTokens).where(eq(apiTokens.id, id)).run().changes > 0;
+  }
+
+  userForApiToken(token: string | undefined): SessionUser | undefined {
+    if (!token || !token.startsWith(API_TOKEN_PREFIX)) return undefined;
+    const row = this.db
+      .select({ tokenId: apiTokens.id, id: users.id, username: users.username, lastUsedAt: apiTokens.lastUsedAt })
+      .from(apiTokens)
+      .innerJoin(users, eq(users.id, apiTokens.userId))
+      .where(eq(apiTokens.tokenHash, hashToken(token)))
+      .get();
+    if (!row) return undefined;
+    // 「上次使用」只需要大概的時間，一分鐘內不重複寫入。
+    if (row.lastUsedAt === null || this.now() - row.lastUsedAt > 60_000) {
+      this.db.update(apiTokens).set({ lastUsedAt: this.now() }).where(eq(apiTokens.id, row.tokenId)).run();
+    }
+    return { id: row.id, username: row.username, via: 'token' };
   }
 
   private createSession(userId: number): string {

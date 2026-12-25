@@ -34,6 +34,12 @@ jobs:
           name: e2e-screenshots
           path: test-results/screenshots
           if-no-files-found: ignore
+      - name: Upload Claude Desktop extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: iot-manager-mcpb
+          path: packages/mcp/dist/iot-manager.mcpb
+          if-no-files-found: error
 
   firmware:
     name: firmware build (esp32, esp32s3, esp32c3)
@@ -83,6 +89,8 @@ jobs:
             if curl -fsS http://127.0.0.1:3000/api/health | grep -q '"status":"ok"'; then
               curl -fsS http://127.0.0.1:3000/ | grep -q '<div id="app">'
               curl -fsS http://127.0.0.1:3000/api/auth/status | grep -q '"setupRequired":true'
+              # 映像內含 Claude 桌面版的擴充套件（下載需登入，所以這裡只確認檔案在映像裡且是 zip）。
+              docker exec iot sh -c 'head -c 2 /app/extension/iot-manager.mcpb' | grep -q PK
               # 映像內含韌體：燒錄用的 manifest 與三種晶片的檔案都要拿得到。
               curl -fsS http://127.0.0.1:3000/firmware/manifest.json | grep -q '"ESP32-C3"'
               for chip in esp32 esp32s3 esp32c3; do

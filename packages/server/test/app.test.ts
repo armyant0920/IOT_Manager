@@ -71,6 +71,7 @@ describe('loadConfig', () => {
       mqttPort: 1883,
       firmwareDir: undefined,
       publicHost: undefined,
+      extensionFile: undefined,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     });
     expect(loadConfig({ TZ: 'Asia/Taipei' }).timeZone).toBe('Asia/Taipei');

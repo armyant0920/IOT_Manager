@@ -4,6 +4,7 @@
 
 - 計畫與架構：[`docs/PLAN.md`](docs/PLAN.md)
 - 進度：[`docs/ROADMAP.md`](docs/ROADMAP.md)
+- 讓 Claude 幫你操作：[`docs/AI.md`](docs/AI.md)
 - 部署、接上實體板、從外面連回家：[`docs/DEPLOY.md`](docs/DEPLOY.md)
 
 ## 目錄
@@ -14,6 +15,7 @@
 | `packages/core/` | 共用 TypeScript，瀏覽器與伺服器都用 |
 | `packages/server/` | 伺服器（Fastify）：API、登入、內嵌 MQTT broker、SQLite、規則引擎、通知、歷史 |
 | `packages/web/` | 網頁（Vue 3）：裝置操作與模擬、接線圖、搬到實體板、自動化規則、通知、歷史圖表 |
+| `packages/mcp/` | Claude 桌面版的擴充套件（MCP）：讓 Claude 用說的操作平台 |
 | `e2e/` | 端對端測試（Playwright，手機尺寸） |
 | `firmware/` | 通用韌體（PlatformIO，C++） |
 | `scripts/verify.sh` | 一鍵跑完所有檢查 |

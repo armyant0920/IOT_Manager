@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { resolve } from 'node:path';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
@@ -25,7 +25,7 @@ export interface HealthResponse {
   uptimeSec: number;
 }
 
-export type AppConfig = Partial<Pick<ServerConfig, 'webDist' | 'dbPath' | 'mqttPort' | 'host' | 'port' | 'firmwareDir' | 'publicHost' | 'timeZone'>>;
+export type AppConfig = Partial<Pick<ServerConfig, 'webDist' | 'dbPath' | 'mqttPort' | 'host' | 'port' | 'firmwareDir' | 'publicHost' | 'timeZone' | 'extensionFile'>>;
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -42,6 +42,18 @@ declare module 'fastify' {
 
 /** 不需登入就能呼叫的 API。 */
 const PUBLIC_API = new Set(['/api/health', '/api/auth/status', '/api/auth/setup', '/api/auth/login', '/api/auth/logout']);
+
+/** 用連線權杖時不開放的操作。 */
+const TOKEN_FORBIDDEN: { method: string; path: RegExp }[] = [
+  { method: 'DELETE', path: /^\/api\/devices\/[^/]+$/ },
+  { method: 'POST', path: /^\/api\/devices\/[^/]+\/runtime$/ },
+  { method: 'POST', path: /^\/api\/devices\/[^/]+\/ota$/ },
+  { method: 'GET', path: /^\/api\/tokens$/ },
+  { method: 'POST', path: /^\/api\/tokens$/ },
+  { method: 'DELETE', path: /^\/api\/tokens\/[^/]+$/ },
+  { method: 'POST', path: /^\/api\/push\/subscriptions$/ },
+  { method: 'DELETE', path: /^\/api\/push\/subscriptions$/ },
+];
 
 const ID_PARAM = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,32}$' } as const;
 const credentialsBody = {
@@ -115,9 +127,17 @@ export async function buildApp(
   app.addHook('onRequest', async (req, reply) => {
     const path = req.url.split('?')[0] ?? '';
     if (!path.startsWith('/api/')) return;
-    req.user = auth.userForToken(req.cookies[SESSION_COOKIE]);
+    const bearer = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
+    req.user = bearer !== undefined ? auth.userForApiToken(bearer) : auth.userForToken(req.cookies[SESSION_COOKIE]);
     if (!req.user && !PUBLIC_API.has(path)) {
-      return reply.code(401).send({ error: 'unauthenticated', message: '請先登入。' });
+      return reply.code(401).send({
+        error: 'unauthenticated',
+        message: bearer !== undefined ? '連線權杖無效或已被作廢。請到網站的「設定」重新產生，並更新擴充套件的設定。' : '請先登入。',
+      });
+    }
+    // 連線權杖是給 AI 助理用的：牽涉實體硬體、憑證或無法復原的操作，一律要本人在網站上做。
+    if (req.user?.via === 'token' && TOKEN_FORBIDDEN.some((rule) => rule.method === req.method && rule.path.test(path))) {
+      return reply.code(403).send({ error: 'needs_owner', message: '這個操作只能由你本人在 IOT Manager 網站上進行，AI 助理不能代為執行。' });
     }
   });
 
@@ -172,6 +192,36 @@ export async function buildApp(
   });
 
   // ---------- 需登入 ----------
+
+  // 連線權杖：給 Claude 桌面版的擴充套件使用。
+  app.get('/api/tokens', async () => ({ tokens: auth.listApiTokens() }));
+  app.post<{ Body: { name: string } }>(
+    '/api/tokens',
+    { schema: { body: { type: 'object', required: ['name'], additionalProperties: false, properties: { name: { type: 'string', minLength: 1, maxLength: 40 } } } } },
+    async (req, reply) => {
+      const { token, view } = auth.createApiToken(req.user!.id, req.body.name.trim() || '未命名');
+      return reply.code(201).send({ token, view });
+    },
+  );
+  // Claude 桌面版的擴充套件：由這台伺服器自己提供下載，版本一定和伺服器相符。
+  const extensionAvailable = config.extensionFile !== undefined && existsSync(config.extensionFile);
+  app.get('/api/extension/info', async () => ({ available: extensionAvailable }));
+  app.get('/api/extension', async (_req, reply) => {
+    if (!extensionAvailable) throw new ApiError(404, 'no_extension', '這台伺服器上沒有擴充套件檔。');
+    return reply
+      .header('content-disposition', 'attachment; filename="iot-manager.mcpb"')
+      .type('application/octet-stream')
+      .send(readFileSync(config.extensionFile!));
+  });
+
+  app.delete<{ Params: { id: number } }>(
+    '/api/tokens/:id',
+    { schema: { params: { type: 'object', required: ['id'], properties: { id: { type: 'integer', minimum: 1 } } } } },
+    async (req, reply) => {
+      if (!auth.revokeApiToken(req.params.id)) throw new ApiError(404, 'not_found', '找不到這個連線權杖。');
+      return reply.code(204).send();
+    },
+  );
 
   app.get('/api/catalog', async () => ({
     contractVersion: CONTRACT_VERSION,
