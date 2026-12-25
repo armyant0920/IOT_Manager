@@ -12,7 +12,9 @@
     "options",
     "state",
     "commands",
-    "events"
+    "events",
+    "terminals",
+    "cautions"
   ],
   "properties": {
     "type": {
@@ -152,6 +154,80 @@
           }
         }
       }
+    },
+    "terminals": {
+      "type": "array",
+      "minItems": 1,
+      "description": "元件實際有哪些接腳要接線。signal 對應 pins 的 role；power 與 ground 接到板子的電源腳。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "kind": {
+            "enum": [
+              "signal",
+              "power",
+              "ground"
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "accepts": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "power_3v3",
+                "power_5v"
+              ]
+            },
+            "description": "power 接腳可以接板子的哪種電源腳，第一個為首選。"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "description": "為什麼要這樣接的白話說明；接錯電源時會顯示。"
+          },
+          "when": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "option",
+              "equals"
+            ],
+            "properties": {
+              "option": {
+                "type": "string"
+              },
+              "equals": {}
+            }
+          }
+        }
+      }
+    },
+    "cautions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "接線步驟最後要提醒使用者的安全與負載注意事項。"
     }
   }
 }

@@ -112,8 +112,14 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 /**
  * 檢查一組元件設定能不能用在指定的板子上。
  * 瀏覽器（接線畫布即時提示）與伺服器（儲存前把關）共用這個函式。
+ * labels 為元件代號 → 顯示名稱；有的話，訊息裡用名稱稱呼元件。
  */
-export function validateDeviceConfig(input: unknown, board: BoardDef): ConfigValidation {
+export function validateDeviceConfig(
+  input: unknown,
+  board: BoardDef,
+  labels: Readonly<Record<string, string>> = {},
+): ConfigValidation {
+  const shown = (componentId: string): string => labels[componentId] ?? componentId;
   const issues: Issue[] = [];
   const shapeError = (message: string): ConfigValidation => ({
     ok: false,
@@ -155,7 +161,7 @@ export function validateDeviceConfig(input: unknown, board: BoardDef): ConfigVal
       issues.push({ severity: 'error', code: 'unknown_type', componentId: id, message: `「${id}」的元件類型「${String(raw.type)}」不存在。` });
       return;
     }
-    const name = `「${id}」（${def.title}）`;
+    const name = `「${shown(id)}」（${def.title}）`;
 
     // 選項：補預設值並驗證。
     const options: Record<string, unknown> = isRecord(raw.options) ? { ...raw.options } : {};
@@ -198,7 +204,7 @@ export function validateDeviceConfig(input: unknown, board: BoardDef): ConfigVal
 
       const other = usedPins.get(gpio);
       if (other !== undefined) {
-        issues.push({ severity: 'error', code: 'pin_conflict', componentId: id, gpio, message: `${where}，但這支腳已經被「${other}」使用。一支腳只能接一個元件。` });
+        issues.push({ severity: 'error', code: 'pin_conflict', componentId: id, gpio, message: `${where}，但這支腳已經被「${shown(other)}」使用。一支腳只能接一個元件。` });
       } else {
         usedPins.set(gpio, id);
       }

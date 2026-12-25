@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import { pinChoices, suggestComponentId, type DeviceView, type Issue } from '@iot/core';
+import { pinChoices, suggestComponentId, type ComponentConfig, type DeviceView, type Issue } from '@iot/core';
 import { ApiFailure, messageOf } from '../api';
 import { boardOf, saveComponents, state } from '../store';
 
-const props = defineProps<{ device: DeviceView }>();
-const emit = defineEmits<{ done: [warnings: Issue[]]; cancel: [] }>();
+const props = defineProps<{
+  device: DeviceView;
+  /** 允許先不選腳位，稍後在接線圖上點選。 */
+  allowPick?: boolean;
+}>();
+const emit = defineEmits<{
+  done: [warnings: Issue[]];
+  cancel: [];
+  /** 使用者選擇「在圖上點選」：交出尚未接線的元件草稿。 */
+  pick: [draft: ComponentConfig, label: string];
+}>();
 
 interface OptionField {
   key: string;
@@ -20,6 +29,7 @@ const types = computed(() => state.catalog?.components ?? []);
 const type = ref(types.value[0]?.type ?? '');
 const def = computed(() => types.value.find((c) => c.type === type.value));
 const id = ref('');
+const label = ref('');
 const pins = reactive<Record<string, number | ''>>({});
 const options = reactive<Record<string, unknown>>({});
 const error = ref('');
@@ -54,7 +64,7 @@ watch(
 );
 
 // 使用者一改動表單，上一次送出的錯誤就不再適用。
-watch([id, type, pins, options], () => {
+watch([id, label, type, pins, options], () => {
   error.value = '';
   issues.value = [];
 });
@@ -64,7 +74,7 @@ function choicesFor(role: string) {
   if (!board || !def.value) return [];
   const chosen: Record<string, number> = {};
   for (const [r, v] of Object.entries(pins)) if (r !== role && v !== '') chosen[r] = v;
-  return pinChoices(board, props.device.config.components, { type: def.value.type, role, options: { ...options }, pins: chosen });
+  return pinChoices(board, props.device.config.components, { type: def.value.type, role, options: { ...options }, pins: chosen }, props.device.labels);
 }
 
 const selectedNotes = computed(() =>
@@ -79,8 +89,16 @@ async function submit() {
   issues.value = [];
   busy.value = true;
   try {
-    const component = { id: id.value.trim(), type: type.value, pins: { ...pins }, options: { ...options } };
-    const warnings = await saveComponents(props.device.id, [...props.device.config.components, component]);
+    const chosen: Record<string, number> = {};
+    for (const [role, gpio] of Object.entries(pins)) if (gpio !== '') chosen[role] = gpio;
+    const component: ComponentConfig = { id: id.value.trim(), type: type.value, pins: chosen, options: { ...options } };
+    const name = label.value.trim();
+    if (Object.keys(chosen).length < Object.keys(pins).length) {
+      emit('pick', component, name);
+      return;
+    }
+    const labels = name === '' ? undefined : { ...props.device.labels, [component.id]: name };
+    const warnings = await saveComponents(props.device.id, [...props.device.config.components, component], labels);
     emit('done', warnings);
   } catch (err) {
     error.value = messageOf(err);
@@ -103,6 +121,11 @@ async function submit() {
     <p v-if="def" class="muted small">{{ def.description }}</p>
 
     <label>
+      名稱（選填）
+      <input v-model="label" type="text" name="label" maxlength="40" placeholder="例如：客廳的燈" />
+    </label>
+
+    <label>
       代號
       <input v-model="id" type="text" name="id" required maxlength="32" pattern="[A-Za-z0-9_\-]+" autocapitalize="none" />
       <span class="muted small">只能用英文、數字、底線和連字號，例如 lamp、door1。</span>
@@ -110,8 +133,8 @@ async function submit() {
 
     <label v-for="p in def?.pins ?? []" :key="p.role">
       「{{ p.title }}」接到板子的哪一支腳
-      <select v-model.number="pins[p.role]" :name="`pin-${p.role}`" required>
-        <option value="" disabled>請選擇</option>
+      <select v-model.number="pins[p.role]" :name="`pin-${p.role}`" :required="!allowPick">
+        <option value="" :disabled="!allowPick">{{ allowPick ? '稍後在接線圖上點選' : '請選擇' }}</option>
         <option v-for="c in choicesFor(p.role)" :key="c.gpio" :value="c.gpio" :disabled="c.status === 'error'">
           標示 {{ c.label }}{{ c.status === 'error' ? '（不能用）' : c.status === 'warning' ? '（要注意）' : '' }}
         </option>
@@ -140,7 +163,7 @@ async function submit() {
     </ul>
     <div class="row">
       <button type="button" class="grow" @click="emit('cancel')">取消</button>
-      <button type="submit" class="primary grow" :disabled="busy">接上</button>
+      <button type="submit" class="primary grow" :disabled="busy">{{ allowPick && Object.values(pins).some((v) => v === '') ? '到圖上選腳位' : '接上' }}</button>
     </div>
   </form>
 </template>

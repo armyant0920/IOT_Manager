@@ -98,6 +98,28 @@ describe('設定', () => {
     expect(body.issues[0].severity).toBe('warning');
   });
 
+  it('元件的顯示名稱：可設定、省略時沿用、元件移除時一併清掉', async () => {
+    const two = [
+      { id: 'lamp', type: 'relay', pins: { signal: 26 } },
+      { id: 'fan', type: 'relay', pins: { signal: 27 } },
+    ];
+    let r = await t.api('PUT', '/api/devices/d1/config', { components: two, labels: { lamp: ' 客廳的燈 ', fan: '電風扇', ghost: '不存在', empty: '' } });
+    expect(r.body.device.labels).toEqual({ lamp: '客廳的燈', fan: '電風扇' });
+    // 沒帶 labels → 沿用。
+    r = await t.api('PUT', '/api/devices/d1/config', { components: two });
+    expect(r.body.device.labels).toEqual({ lamp: '客廳的燈', fan: '電風扇' });
+    // 移除 fan → 名稱跟著消失。
+    r = await t.api('PUT', '/api/devices/d1/config', { components: two.slice(0, 1) });
+    expect(r.body.device.labels).toEqual({ lamp: '客廳的燈' });
+    // 帶空字串 → 清除名稱。
+    r = await t.api('PUT', '/api/devices/d1/config', { components: two.slice(0, 1), labels: { lamp: '' } });
+    expect(r.body.device.labels).toEqual({});
+    // 太長 → 拒絕，且不儲存。
+    r = await t.api('PUT', '/api/devices/d1/config', { components: [], labels: { lamp: 'x'.repeat(41) } });
+    expect(r.status).toBe(422);
+    expect((await t.api('GET', '/api/devices/d1')).body.device.config.components).toHaveLength(1);
+  });
+
   it('換板子型號時重新檢查接線', async () => {
     await t.api('PUT', '/api/devices/d1/config', { components: [{ id: 'lamp', type: 'relay', pins: { signal: 26 } }] });
     // S3 沒有 GPIO 26。

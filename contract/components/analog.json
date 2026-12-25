@@ -12,6 +12,29 @@
       ]
     }
   ],
+  "terminals": [
+    {
+      "id": "vcc",
+      "title": "VCC",
+      "kind": "power",
+      "accepts": [
+        "power_3v3"
+      ],
+      "note": "請接 3.3V。這類感測器的輸出電壓會跟著供電走，接 5V 時輸出可能超過板子的腳能承受的 3.3V。"
+    },
+    {
+      "id": "gnd",
+      "title": "GND",
+      "kind": "ground"
+    },
+    {
+      "id": "ao",
+      "title": "AO",
+      "kind": "signal",
+      "role": "signal"
+    }
+  ],
+  "cautions": [],
   "options": {
     "type": "object",
     "properties": {

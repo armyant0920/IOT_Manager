@@ -53,7 +53,7 @@ const numberOf = (ev: Event) => Number((ev.target as HTMLInputElement).value);
   <article class="card" :data-component="component.id" :data-type="component.type">
     <div class="row">
       <div class="grow">
-        <h2>{{ component.id }}</h2>
+        <h2>{{ device.labels[component.id] ?? component.id }}</h2>
         <p class="muted small">{{ def?.title ?? component.type }} · {{ pinText }}</p>
       </div>
       <button class="link" type="button" :aria-label="`移除 ${component.id}`" @click="emit('remove')">移除</button>

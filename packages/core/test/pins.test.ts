@@ -20,6 +20,15 @@ describe('pinChoices', () => {
     const c = byGpio(pinChoices(esp32, existing, { type: 'relay', role: 'signal' }), 26);
     expect(c.status).toBe('error');
     expect(c.reason).toContain('「lamp」');
+    // 原因單獨顯示時要是完整的句子，不以連接詞開頭。
+    expect(c.reason!.startsWith('這支腳已經被')).toBe(true);
+  });
+
+  it('有顯示名稱時，用名稱稱呼占用這支腳的元件', () => {
+    const existing = [{ id: 'lamp', type: 'relay', pins: { signal: 26 }, options: {} }];
+    const c = byGpio(pinChoices(esp32, existing, { type: 'relay', role: 'signal' }, { lamp: '客廳的燈' }), 26);
+    expect(c.reason).toContain('「客廳的燈」');
+    expect(c.reason).not.toContain('lamp');
   });
 
   it('選項會影響結果：開關用內建上拉時，沒有上拉的腳不能選', () => {

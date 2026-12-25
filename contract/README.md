@@ -6,7 +6,7 @@
 |---|---|
 | `mqtt-topics.json` | MQTT 主題、方向、是否保留 |
 | `messages.json` | 每個主題的訊息內容格式 |
-| `components/<type>.json` | 元件類型：需要哪些腳、選項、狀態、可接受的指令、會發出的事件 |
+| `components/<type>.json` | 元件類型：需要哪些腳、實際的接腳與電源接法（`terminals`）、安全提醒（`cautions`）、選項、狀態、指令、事件 |
 | `boards/<id>.json` | 板子：每支腳的位置、板上標示、能力（`caps`）、注意事項（`flags`、`note`） |
 | `pin-flags.json` | 腳位注意事項的嚴重程度與白話說明 |
 | `schema/` | 上述檔案自身的結構定義 |

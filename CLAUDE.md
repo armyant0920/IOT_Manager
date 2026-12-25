@@ -22,6 +22,8 @@
 - 密碼、權杖只存雜湊；權杖只在核發當下回傳一次，不寫進 log。
 - 每個功能都要有測試；不得為了通過而略過、停用或刪除測試。
 - 需要實體板子或外部帳號才能驗證的項目，在 ROADMAP 標「待人工驗收」並寫明如何驗收。
+- 元件定義的 `terminals` 描述實際要接的每一條線（訊號、電源、接地）；電源接腳必須寫 `accepts`（可接的電壓）與 `note`（白話原因）。
+- 接線相關的判斷（規劃、檢查、說明、步驟）都在 `packages/core/src/wiring.ts`；`packages/web/src/diagram.ts` 只負責算座標。
 - 新增元件類型時，除了 `contract/components/`，還要在 `packages/core/src/virtual.ts` 加上虛擬行為、在 `packages/web/src/components/ComponentCard.vue` 加上顯示方式（測試會檢查前者）。
 - `@playwright/test` 釘在 1.63.0，與這個雲端環境預裝的 Chromium 相符；升級會導致本機找不到瀏覽器。
 - TypeScript 釘在 6.x：`typescript-eslint` 與 `vue-tsc` 尚不支援 7。升級前先確認兩者都支援。

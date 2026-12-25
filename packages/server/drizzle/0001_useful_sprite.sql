@@ -1,0 +1,1 @@
+ALTER TABLE `devices` ADD `labels` text DEFAULT '{}' NOT NULL;

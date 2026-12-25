@@ -12,6 +12,32 @@
       ]
     }
   ],
+  "terminals": [
+    {
+      "id": "vcc",
+      "title": "VCC",
+      "kind": "power",
+      "accepts": [
+        "power_5v"
+      ],
+      "note": "繼電器模組需要 5V 才吸得動；接到 3.3V 可能完全沒反應，或時好時壞。"
+    },
+    {
+      "id": "gnd",
+      "title": "GND",
+      "kind": "ground"
+    },
+    {
+      "id": "in",
+      "title": "IN",
+      "kind": "signal",
+      "role": "signal"
+    }
+  ],
+  "cautions": [
+    "繼電器另一側的 COM／NO／NC 是用來串接你要控制的電器。剛開始請只控制 5V 或 12V 的低壓設備；市電（110V）有觸電與火災風險，請改用有安全認證的成品。",
+    "馬達、水泵這類耗電的東西不能直接接在板子的腳上，要像這樣透過繼電器模組或驅動板來控制，並另外供電。"
+  ],
   "options": {
     "type": "object",
     "properties": {

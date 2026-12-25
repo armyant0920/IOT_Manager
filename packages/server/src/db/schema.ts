@@ -31,6 +31,8 @@ export const devices = sqliteTable('devices', {
   /** JSON：ComponentConfig[]（已補上預設值）。 */
   components: text('components').notNull(),
   configVersion: integer('config_version').notNull(),
+  /** JSON：元件代號 → 顯示名稱。 */
+  labels: text('labels').notNull().default('{}'),
   online: integer('online', { mode: 'boolean' }).notNull(),
   lastSeenAt: integer('last_seen_at'),
   /** JSON：裝置最近一次報到的內容。 */

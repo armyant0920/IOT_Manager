@@ -14,6 +14,8 @@ export interface DeviceView {
   online: boolean;
   lastSeenAt: number | null;
   config: DeviceConfig;
+  /** 元件代號 → 使用者取的顯示名稱。只存在平台上，不會下發給板子。 */
+  labels: Record<string, string>;
   hello: HelloMessage | null;
   states: Record<string, { state: unknown; updatedAt: number }>;
   createdAt: number;

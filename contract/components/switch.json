@@ -12,6 +12,35 @@
       ]
     }
   ],
+  "terminals": [
+    {
+      "id": "sig",
+      "title": "訊號",
+      "kind": "signal",
+      "role": "signal"
+    },
+    {
+      "id": "gnd",
+      "title": "GND",
+      "kind": "ground"
+    },
+    {
+      "id": "vcc",
+      "title": "VCC",
+      "kind": "power",
+      "accepts": [
+        "power_3v3"
+      ],
+      "when": {
+        "option": "pullup",
+        "equals": false
+      },
+      "note": "請接 3.3V，模組輸出的訊號才不會超過板子的腳能承受的電壓。"
+    }
+  ],
+  "cautions": [
+    "按鈕和磁簧開關只有兩支腳，不分正負：一支接訊號腳，另一支接 GND。"
+  ],
   "conditionalRequires": [
     {
       "option": "pullup",

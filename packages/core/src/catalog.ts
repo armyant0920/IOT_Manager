@@ -58,6 +58,21 @@ export interface ConditionalRequirement {
   requires: PinCapability[];
 }
 
+export interface TerminalDef {
+  id: string;
+  /** 元件上印的字，例如 VCC、IN。 */
+  title: string;
+  kind: 'signal' | 'power' | 'ground';
+  /** signal：對應 pins 的哪個角色。 */
+  role?: string;
+  /** power：可以接板子的哪種電源腳，第一個為首選。 */
+  accepts?: ('power_3v3' | 'power_5v')[];
+  /** power：為什麼要這樣接。 */
+  note?: string;
+  /** 只有在某個選項等於某值時才有這支接腳。 */
+  when?: { option: string; equals: unknown };
+}
+
 export interface ComponentDef {
   type: string;
   title: string;
@@ -65,6 +80,8 @@ export interface ComponentDef {
   category: 'actuator' | 'sensor';
   pins: ComponentPinRole[];
   conditionalRequires?: ConditionalRequirement[];
+  terminals: TerminalDef[];
+  cautions: string[];
   options: JsonSchema;
   state: JsonSchema;
   commands: Record<string, { title: string; args: JsonSchema }>;

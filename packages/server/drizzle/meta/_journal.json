@@ -8,6 +8,13 @@
       "when": 1798172066384,
       "tag": "0000_huge_leper_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798177797644,
+      "tag": "0001_useful_sprite",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,7 @@ export function pinChoices(
   board: BoardDef,
   existing: readonly Pick<ComponentConfig, 'id' | 'type' | 'pins' | 'options'>[],
   candidate: { type: string; role: string; options?: Record<string, unknown>; pins?: Record<string, number> },
+  labels: Readonly<Record<string, string>> = {},
 ): PinChoice[] {
   const probeId = '__probe__';
   return board.pins
@@ -34,13 +35,13 @@ export function pinChoices(
         },
       ];
       // 只看和這支腳有關的問題；其他接腳還沒選不算。
-      const issues = validateDeviceConfig(trial, board).issues.filter(
+      const issues = validateDeviceConfig(trial, board, labels).issues.filter(
         (i) => i.componentId === probeId && i.gpio === pin.gpio,
       );
       const worst = issues.find((i) => i.severity === 'error') ?? issues.find((i) => i.severity === 'warning');
       if (!worst) return { gpio: pin.gpio, label: pin.label, status: 'ok' as const };
       // 訊息開頭是「『代號』（類型）的『接腳』接在…的腳。」，選單裡只需要後面的原因。
-      const reason = worst.message.replace(/^.*?的腳[。，]/, '');
+      const reason = worst.message.replace(/^.*?的腳[。，]/, '').replace(/^但/, '');
       return { gpio: pin.gpio, label: pin.label, status: worst.severity === 'error' ? ('error' as const) : ('warning' as const), reason };
     })
     .sort((a, b) => a.gpio - b.gpio);

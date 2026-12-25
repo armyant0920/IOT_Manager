@@ -209,16 +209,16 @@ export async function buildApp(config: AppConfig = {}, opts: { logger?: boolean 
     return reply.code(204).send();
   });
 
-  app.put<IdParams & { Body: { components: unknown } }>(
+  app.put<IdParams & { Body: { components: unknown; labels?: Record<string, unknown> } }>(
     '/api/devices/:id/config',
     {
       schema: {
         params: idParams,
         // 元件內容交給 @iot/core 驗證，才能回傳白話的問題清單。
-        body: { type: 'object', required: ['components'], properties: { components: {} } },
+        body: { type: 'object', required: ['components'], properties: { components: {}, labels: { type: 'object' } } },
       },
     },
-    async (req) => devices.setConfig(req.params.id, req.body.components),
+    async (req) => devices.setConfig(req.params.id, req.body.components, req.body.labels),
   );
 
   app.post<IdParams & { Body: { runtime: 'virtual' | 'real' } }>(

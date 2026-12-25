@@ -101,6 +101,22 @@ if (componentSchema) {
     for (const [n, ev] of Object.entries(c.events)) checkSchema(ev.payload, `${rel}: events.${n}.payload`);
     const roles = c.pins.map((p) => p.role);
     if (new Set(roles).size !== roles.length) fail(`${rel}: pins 的 role 重複`);
+    const termIds = c.terminals.map((t) => t.id);
+    if (new Set(termIds).size !== termIds.length) fail(`${rel}: terminals 的 id 重複`);
+    for (const role of roles) {
+      const n = c.terminals.filter((t) => t.kind === 'signal' && t.role === role).length;
+      if (n !== 1) fail(`${rel}: 角色 ${role} 必須剛好對應一個 signal 接腳（目前 ${n} 個）`);
+    }
+    for (const t of c.terminals) {
+      const where = `${rel}: terminals.${t.id}`;
+      if (t.kind === 'signal' && !roles.includes(t.role)) fail(`${where}: signal 接腳的 role 必須是 pins 中的角色`);
+      if (t.kind === 'signal' && t.when) fail(`${where}: signal 接腳不可有 when（角色永遠需要接線）`);
+      if (t.kind !== 'signal' && t.role !== undefined) fail(`${where}: 只有 signal 接腳可以有 role`);
+      if (t.kind === 'power' && (!t.accepts || !t.note)) fail(`${where}: power 接腳需要 accepts 與 note`);
+      if (t.kind !== 'power' && t.accepts) fail(`${where}: 只有 power 接腳可以有 accepts`);
+      if (t.when && !(t.when.option in (c.options.properties ?? {}))) fail(`${where}: when 參照不存在的選項 ${t.when.option}`);
+    }
+    if (!c.terminals.some((t) => t.kind === 'ground' && !t.when)) fail(`${rel}: 至少要有一個固定的 ground 接腳`);
     for (const cr of c.conditionalRequires ?? []) {
       if (!roles.includes(cr.role)) fail(`${rel}: conditionalRequires 參照不存在的 role ${cr.role}`);
       if (!(cr.option in (c.options.properties ?? {}))) fail(`${rel}: conditionalRequires 參照不存在的選項 ${cr.option}`);

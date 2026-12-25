@@ -1,21 +1,8 @@
 // 手機尺寸的完整操作流程。各步驟共用同一個資料庫，必須依序執行。
-import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { ADMIN, SHOTS, card, shot, signIn as login } from './helpers';
 
 test.describe.configure({ mode: 'serial' });
-
-const ADMIN = { username: 'admin', password: 'correct-horse-battery' };
-const SHOTS = 'test-results/screenshots';
-mkdirSync(SHOTS, { recursive: true });
-const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png` });
-
-async function login(page: Page) {
-  await page.goto('/');
-  await page.getByLabel('帳號').fill(ADMIN.username);
-  await page.getByLabel('密碼', { exact: true }).fill(ADMIN.password);
-  await page.getByRole('button', { name: '登入' }).click();
-  await expect(page.getByRole('heading', { name: '我的裝置' })).toBeVisible();
-}
 
 async function addComponent(page: Page, opts: { type: string; id: string; pin: string; first?: boolean }) {
   await page.getByRole('button', { name: opts.first ? '接上第一個元件' : '＋ 接上元件' }).click();
@@ -25,8 +12,6 @@ async function addComponent(page: Page, opts: { type: string; id: string; pin: s
   await dialog.locator('select[name^=pin-]').selectOption({ label: `標示 ${opts.pin}` });
   return dialog;
 }
-
-const card = (page: Page, id: string) => page.locator(`[data-component="${id}"]`);
 
 test('第一次使用：建立管理者帳號', async ({ page }) => {
   await page.goto('/');

@@ -40,6 +40,7 @@ type DeviceRow = typeof devices.$inferSelect;
 
 /** events 表只保留最近這麼多筆；歷史資料與圖表在 M6 另行設計。 */
 const MAX_EVENTS = 5000;
+const MAX_LABEL_LENGTH = 40;
 
 export class DeviceService {
   private transport: Transport | undefined;
@@ -134,7 +135,7 @@ export class DeviceService {
       const board = getBoard(patch.boardId);
       if (!board) throw new ApiError(422, 'unknown_board', `沒有「${patch.boardId}」這種板子。`);
       // 換板子型號後，原本的接線不一定還成立，必須重新檢查。
-      const check = validateDeviceConfig(JSON.parse(row.components), board);
+      const check = validateDeviceConfig(JSON.parse(row.components), board, JSON.parse(row.labels) as Record<string, string>);
       if (!check.ok) {
         throw new ApiError(422, 'invalid_config', `目前的接線不能直接搬到「${board.title}」，請先調整。`, check.issues);
       }
@@ -159,19 +160,38 @@ export class DeviceService {
     this.hub.publish({ type: 'device.deleted', deviceId: id, at: this.now() });
   }
 
-  async setConfig(id: string, components: unknown): Promise<{ device: DeviceView; issues: Issue[] }> {
+  /**
+   * 儲存元件設定。labels 省略時沿用原有的顯示名稱；不論如何，已移除元件的名稱都會清掉。
+   */
+  async setConfig(id: string, components: unknown, labels?: Record<string, unknown>): Promise<{ device: DeviceView; issues: Issue[] }> {
     const row = this.row(id);
     const board = getBoard(row.boardId);
     if (!board) throw new ApiError(500, 'unknown_board', `裝置使用的板子「${row.boardId}」已不在目錄中。`);
-    const check = validateDeviceConfig(components, board);
+    const storedLabels = JSON.parse(row.labels) as Record<string, unknown>;
+    const named: Record<string, string> = {};
+    for (const [cid, label] of Object.entries(labels ?? storedLabels)) if (typeof label === 'string' && label.trim() !== '') named[cid] = label.trim();
+    const check = validateDeviceConfig(components, board, named);
     if (!check.ok || !check.components) {
       throw new ApiError(422, 'invalid_config', '設定有問題，尚未儲存。', check.issues);
     }
     const now = this.now();
     const kept = new Set(check.components.map((c) => c.id));
+    const nextLabels: Record<string, string> = {};
+    for (const [cid, label] of Object.entries(labels ?? storedLabels)) {
+      const text = typeof label === 'string' ? label.trim() : '';
+      if (text.length > MAX_LABEL_LENGTH) {
+        throw new ApiError(422, 'invalid_label', `名稱最長 ${MAX_LABEL_LENGTH} 個字。`);
+      }
+      if (kept.has(cid) && text !== '') nextLabels[cid] = text;
+    }
     this.db.transaction((tx) => {
       tx.update(devices)
-        .set({ components: JSON.stringify(check.components), configVersion: row.configVersion + 1, updatedAt: now })
+        .set({
+          components: JSON.stringify(check.components),
+          labels: JSON.stringify(nextLabels),
+          configVersion: row.configVersion + 1,
+          updatedAt: now,
+        })
         .where(eq(devices.id, id))
         .run();
       // 已移除的元件，其最後狀態也一併清掉。
@@ -340,6 +360,7 @@ export class DeviceService {
       online: row.online,
       lastSeenAt: row.lastSeenAt,
       config: { version: row.configVersion, components: this.components(row) },
+      labels: JSON.parse(row.labels) as Record<string, string>,
       hello: row.hello ? (JSON.parse(row.hello) as HelloMessage) : null,
       states,
       createdAt: row.createdAt,

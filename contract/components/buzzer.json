@@ -13,6 +13,22 @@
       ]
     }
   ],
+  "terminals": [
+    {
+      "id": "sig",
+      "title": "＋",
+      "kind": "signal",
+      "role": "signal"
+    },
+    {
+      "id": "gnd",
+      "title": "−",
+      "kind": "ground"
+    }
+  ],
+  "cautions": [
+    "只能直接接小型蜂鳴器。喇叭或大聲的警報器耗電太大，需要另外的放大或驅動模組。"
+  ],
   "options": {
     "type": "object",
     "properties": {

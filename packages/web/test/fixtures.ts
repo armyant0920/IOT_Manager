@@ -28,6 +28,7 @@ export function makeDevice(patch: Partial<DeviceView> = {}): DeviceView {
         { id: 'bell', type: 'buzzer', pins: { signal: 25 }, options: { active: false } },
       ],
     },
+    labels: {},
     hello: null,
     states: {
       lamp: { state: { on: false }, updatedAt: 1 },

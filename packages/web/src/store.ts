@@ -90,9 +90,15 @@ export async function deleteDevice(id: string): Promise<void> {
   state.devices = state.devices.filter((d) => d.id !== id);
 }
 
-/** 儲存元件設定；回傳不擋存檔的提醒（警告）。有錯誤時丟出 ApiFailure，其 issues 為問題清單。 */
-export async function saveComponents(id: string, components: unknown[]): Promise<Issue[]> {
-  const { device, issues } = await request<{ device: DeviceView; issues: Issue[] }>('PUT', `/api/devices/${id}/config`, { components });
+/**
+ * 儲存元件設定；回傳不擋存檔的提醒（警告）。有錯誤時丟出 ApiFailure，其 issues 為問題清單。
+ * labels 省略時，伺服器沿用原有的顯示名稱。
+ */
+export async function saveComponents(id: string, components: unknown[], labels?: Record<string, string>): Promise<Issue[]> {
+  const { device, issues } = await request<{ device: DeviceView; issues: Issue[] }>('PUT', `/api/devices/${id}/config`, {
+    components,
+    ...(labels === undefined ? {} : { labels }),
+  });
   upsert(device);
   return issues;
 }

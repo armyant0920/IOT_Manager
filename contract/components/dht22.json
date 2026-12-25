@@ -13,6 +13,29 @@
       ]
     }
   ],
+  "terminals": [
+    {
+      "id": "vcc",
+      "title": "＋",
+      "kind": "power",
+      "accepts": [
+        "power_3v3"
+      ],
+      "note": "請接 3.3V。如果接 5V，資料腳送出的訊號也會是 5V，超過板子的腳能承受的 3.3V，可能把那支腳燒壞。"
+    },
+    {
+      "id": "out",
+      "title": "OUT",
+      "kind": "signal",
+      "role": "data"
+    },
+    {
+      "id": "gnd",
+      "title": "−",
+      "kind": "ground"
+    }
+  ],
+  "cautions": [],
   "options": {
     "type": "object",
     "properties": {
