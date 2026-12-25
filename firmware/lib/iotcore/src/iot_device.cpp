@@ -54,6 +54,7 @@ void IotDevice::begin(const char* deviceId, const char* chip, const char* mac, u
 
 std::string IotDevice::configTopic() const { return topicOf(IOT_TOPIC_FMT_CONFIG, deviceId_); }
 std::string IotDevice::statusTopic() const { return topicOf(IOT_TOPIC_FMT_STATUS, deviceId_); }
+std::string IotDevice::otaTopic() const { return topicOf(IOT_TOPIC_FMT_OTA, deviceId_); }
 std::string IotDevice::commandFilter() const {
   // 合約允許元件那一層用 +。
   std::string t = configTopic();

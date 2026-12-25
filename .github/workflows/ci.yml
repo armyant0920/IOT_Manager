@@ -52,14 +52,13 @@ jobs:
       - run: pip install platformio
       - run: pio run
         working-directory: firmware
-      - name: Upload firmware binaries
+      - name: Package firmware for the server (web flashing + OTA)
+        run: node scripts/package-firmware.mjs firmware/.pio/build firmware-dist && cat firmware-dist/manifest.json firmware-dist/info.json
+      - name: Upload firmware package
         uses: actions/upload-artifact@v4
         with:
-          name: firmware
-          path: |
-            firmware/.pio/build/*/firmware.bin
-            firmware/.pio/build/*/bootloader.bin
-            firmware/.pio/build/*/partitions.bin
+          name: firmware-dist
+          path: firmware-dist
           if-no-files-found: error
       # 以下需要 Wokwi 帳號的 API token（存成 repository secret：WOKWI_CLI_TOKEN）。沒有設定時整段略過。
       - name: Wokwi smoke test (boots and prints banner)

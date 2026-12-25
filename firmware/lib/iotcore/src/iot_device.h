@@ -32,6 +32,7 @@ class IotDevice {
   std::string configTopic() const;
   std::string commandFilter() const;
   std::string statusTopic() const;
+  std::string otaTopic() const;
 
   int configVersion() const { return configVersion_; }
   size_t componentCount() const { return components_.size(); }

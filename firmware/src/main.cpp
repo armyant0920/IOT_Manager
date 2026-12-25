@@ -3,14 +3,18 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <DHTesp.h>
+#include <HTTPClient.h>
 #include <Preferences.h>
 #include <PubSubClient.h>
+#include <Update.h>
 #include <WiFi.h>
+#include <mbedtls/md.h>
 
 #include <map>
 #include <string>
 
 #include "iot_device.h"
+#include "iot_ota.h"
 #include "iot_provision.h"
 
 #ifndef IOT_CHIP
@@ -82,6 +86,9 @@ IotLineReader serialLines(1024);
 uint32_t lastWifiAttempt = 0;
 uint32_t lastMqttAttempt = 0;
 std::string macAddress;
+// 收到更新指令時先記下來，回到主迴圈再執行：不能在 MQTT 的回呼裡做長時間的下載。
+bool otaPending = false;
+IotOtaRequest otaRequest;
 
 // ---------- 開通資料 ----------
 
@@ -152,7 +159,96 @@ void handleSerialLine(const std::string& line) {
 // ---------- 連線 ----------
 
 void onMqttMessage(char* topic, uint8_t* payload, unsigned int length) {
-  device.handleMessage(topic, reinterpret_cast<const char*>(payload), length, millis());
+  const char* text = reinterpret_cast<const char*>(payload);
+  if (device.otaTopic() == topic) {
+    const char* error = "";
+    if (iot_parse_ota(text, length, provision.host.c_str(), IOT_FIRMWARE_VERSION, otaRequest, &error)) {
+      otaPending = true;
+    } else {
+      Serial.printf("ota request ignored: %s\n", error);
+    }
+    return;
+  }
+  device.handleMessage(topic, text, length, millis());
+}
+
+// 下載新韌體、邊寫入邊算雜湊；雜湊相符才切換到新韌體並重新開機，否則維持原樣。
+void performOta(const IotOtaRequest& request) {
+  Serial.printf("ota: downloading %s\n", request.url.c_str());
+  WiFiClient client;
+  HTTPClient http;
+  http.setTimeout(15000);
+  if (!http.begin(client, request.url.c_str())) {
+    Serial.println("ota failed: bad url");
+    return;
+  }
+  const int code = http.GET();
+  const int total = http.getSize();
+  if (code != HTTP_CODE_OK || total <= 0) {
+    Serial.printf("ota failed: http %d, size %d\n", code, total);
+    http.end();
+    return;
+  }
+  if (!Update.begin(static_cast<size_t>(total))) {
+    Serial.printf("ota failed: not enough space (%s)\n", Update.errorString());
+    http.end();
+    return;
+  }
+
+  mbedtls_md_context_t sha;
+  mbedtls_md_init(&sha);
+  mbedtls_md_setup(&sha, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 0);
+  mbedtls_md_starts(&sha);
+
+  WiFiClient* stream = http.getStreamPtr();
+  uint8_t buffer[1024];
+  int remaining = total;
+  uint32_t lastData = millis();
+  bool ok = true;
+  while (remaining > 0) {
+    const int available = stream->available();
+    if (available <= 0) {
+      if (!http.connected() || millis() - lastData > 15000) {
+        ok = false;
+        break;
+      }
+      delay(5);
+      continue;
+    }
+    const size_t want = static_cast<size_t>(available) < sizeof(buffer) ? static_cast<size_t>(available) : sizeof(buffer);
+    const int got = stream->readBytes(buffer, want < static_cast<size_t>(remaining) ? want : static_cast<size_t>(remaining));
+    if (got <= 0) continue;
+    lastData = millis();
+    mbedtls_md_update(&sha, buffer, static_cast<size_t>(got));
+    if (Update.write(buffer, static_cast<size_t>(got)) != static_cast<size_t>(got)) {
+      ok = false;
+      break;
+    }
+    remaining -= got;
+  }
+  uint8_t digest[32];
+  mbedtls_md_finish(&sha, digest);
+  mbedtls_md_free(&sha);
+  http.end();
+
+  if (!ok) {
+    Update.abort();
+    Serial.println("ota failed: download interrupted");
+    return;
+  }
+  if (iot_hex(digest, sizeof(digest)) != request.sha256) {
+    Update.abort();
+    Serial.println("ota failed: checksum mismatch");
+    return;
+  }
+  if (!Update.end(true)) {
+    Serial.printf("ota failed: %s\n", Update.errorString());
+    return;
+  }
+  Serial.printf("ota ok: restarting into %s\n", request.version.c_str());
+  mqtt.disconnect();
+  delay(200);
+  ESP.restart();
 }
 
 void maintainWifi(uint32_t now) {
@@ -181,6 +277,7 @@ void maintainMqtt(uint32_t now) {
   }
   mqtt.subscribe(device.configTopic().c_str(), 1);
   mqtt.subscribe(device.commandFilter().c_str(), 1);
+  mqtt.subscribe(device.otaTopic().c_str(), 1);
   device.onConnected(millis());
   Serial.println("mqtt connected");
 }
@@ -220,5 +317,9 @@ void loop() {
   maintainWifi(now);
   maintainMqtt(now);
   device.loop(now);
+  if (otaPending) {
+    otaPending = false;
+    performOta(otaRequest);
+  }
   delay(5);
 }

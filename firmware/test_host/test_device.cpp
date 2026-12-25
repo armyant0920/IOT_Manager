@@ -38,6 +38,7 @@ static void test_topics_to_subscribe() {
   CHECK_EQ_STR(r.device.configTopic(), "iot/d1/config");
   CHECK_EQ_STR(r.device.commandFilter(), "iot/d1/cmd/+");
   CHECK_EQ_STR(r.device.statusTopic(), "iot/d1/status");
+  CHECK_EQ_STR(r.device.otaTopic(), "iot/d1/ota");
 }
 
 static void test_relay_active_low_levels() {

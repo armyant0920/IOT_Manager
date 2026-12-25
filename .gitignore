@@ -18,3 +18,4 @@ firmware/build_host/
 # playwright
 test-results/
 playwright-report/
+firmware-dist/
