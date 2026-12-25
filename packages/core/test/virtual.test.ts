@@ -185,8 +185,10 @@ describe('模擬輸入', () => {
     device.setInput('soil', { ratio: 0 });
     expect(lastState('soil')).toEqual({ raw: 0, ratio: 0 });
     device.setInput('soil', { raw: 1024 });
-    expect(lastState('soil').raw).toBe(1024);
-    expect(lastState('soil').ratio).toBeCloseTo(0.25, 2);
+    expect(lastState('soil')).toEqual({ raw: 1024, ratio: 0.2501 });
+    // 比例一律由原始值換算，和實體板一致。
+    device.setInput('soil', { ratio: 0.25 });
+    expect(lastState('soil')).toEqual({ raw: 1024, ratio: 0.2501 });
   });
 
   it('超出範圍、格式不對、致動器、不存在的元件都回傳白話錯誤，且不改狀態', () => {
@@ -218,15 +220,20 @@ describe('收到新設定', () => {
     expect(device.snapshot()).toEqual({ x: { temperature: 25, humidity: 60 } });
   });
 
-  it('舊版或重複的設定不會重設狀態；格式錯誤的設定被忽略', () => {
+  it('重複收到同一版設定不會重設狀態；格式錯誤的設定被忽略', () => {
     device.start(configOf(5, FULL));
     cmd('lamp', 'set', { on: true });
     const n = sent.length;
     device.handleMessage('iot/v1/config', JSON.stringify(configOf(5, [])));
-    device.handleMessage('iot/v1/config', JSON.stringify(configOf(4, [])));
     device.handleMessage('iot/v1/config', JSON.stringify({ components: [] }));
     expect(sent).toHaveLength(n);
     expect(device.snapshot().lamp).toEqual({ on: true });
+  });
+
+  it('版本號變小的設定也會套用（平台資料重建後版本從頭算）', () => {
+    device.start(configOf(5, FULL));
+    device.handleMessage('iot/v1/config', JSON.stringify(configOf(2, FULL.slice(0, 1))));
+    expect(Object.keys(device.snapshot())).toEqual(['lamp']);
   });
 
   it('換設定時取消進行中的計時', () => {
@@ -234,8 +241,16 @@ describe('收到新設定', () => {
     device.start(configOf(1, FULL));
     cmd('bell', 'beep', { durationMs: 500 });
     device.handleMessage('iot/v1/config', JSON.stringify(configOf(2, FULL)));
+    // 正在響的蜂鳴器不沿用「響」的狀態，否則計時取消後會永遠停在響。
+    expect(device.snapshot().bell).toEqual({ on: false });
     const n = sent.length;
     vi.advanceTimersByTime(1000);
     expect(sent).toHaveLength(n);
+  });
+
+  it('重新啟動時，蜂鳴器不沿用上次「正在響」的狀態', () => {
+    device.start(configOf(1, FULL), { bell: { on: true }, lamp: { on: true } });
+    expect(device.snapshot().bell).toEqual({ on: false });
+    expect(device.snapshot().lamp).toEqual({ on: true });
   });
 });

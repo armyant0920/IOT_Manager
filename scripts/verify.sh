@@ -27,9 +27,17 @@ pnpm build
 
 step "7/9 韌體主機端測試 (g++)"
 mkdir -p firmware/build_host
-g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/lib/iotcore/src \
-  firmware/lib/iotcore/src/*.cpp firmware/test_host/*.cpp -o firmware/build_host/test_host
-firmware/build_host/test_host
+# 板子用的工具鏈以 C++11 編譯函式庫，這裡先確認 iotcore 沒有用到更新的語法。
+for src in firmware/lib/iotcore/src/*.cpp; do
+  g++ -std=gnu++11 -Wall -Wextra -Werror -fsyntax-only -Ifirmware/lib/iotcore/src -isystem firmware/lib/ArduinoJson/src "$src"
+done
+for test in firmware/test_host/test_*.cpp; do
+  name="$(basename "$test" .cpp)"
+  g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/lib/iotcore/src -isystem firmware/lib/ArduinoJson/src \
+    firmware/lib/iotcore/src/*.cpp "$test" -o "firmware/build_host/$name"
+  # 情境測試需要情境檔的路徑；其他測試會忽略這個參數。
+  "firmware/build_host/$name" contract/scenarios.json
+done
 
 step "8/9 冒煙測試：啟動建置後的伺服器"
 PORT="${VERIFY_PORT:-3917}"

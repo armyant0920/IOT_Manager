@@ -44,7 +44,7 @@ describe('虛擬板', () => {
     const d = await getDevice();
     expect(d.states.lamp.state).toEqual({ on: false });
     expect(d.states.room.state).toEqual({ temperature: 25, humidity: 60 });
-    expect(d.states.soil.state).toEqual({ raw: 2048, ratio: 0.5 });
+    expect(d.states.soil.state).toEqual({ raw: 2048, ratio: 0.5001 });
   });
 
   it('下指令後狀態跟著改變', async () => {

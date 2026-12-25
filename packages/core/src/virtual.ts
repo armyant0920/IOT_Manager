@@ -32,6 +32,11 @@ interface VirtualBehavior {
    * 沒有這個函式的元件（致動器）不接受模擬輸入。
    */
   input?(state: State, values: Record<string, unknown>): State | string;
+  /**
+   * 換設定或重新啟動後，要不要沿用先前的狀態。預設沿用；
+   * 有時效性的狀態（蜂鳴器正在響）不該沿用，否則計時已取消卻永遠停在「響」。
+   */
+  resume?(previous: State): State;
   /** 狀態改變時要發出的事件。 */
   events?(prev: State, next: State): { name: string; payload: State }[];
 }
@@ -45,6 +50,7 @@ const BEHAVIORS: Record<string, VirtualBehavior> = {
   },
   buzzer: {
     initial: () => ({ on: false }),
+    resume: () => ({ on: false }),
     command: (_state, name, args, ctx) => {
       ctx.cancelLater();
       if (name === 'beep') {
@@ -67,16 +73,22 @@ const BEHAVIORS: Record<string, VirtualBehavior> = {
     }),
   },
   analog: {
-    initial: () => ({ raw: 2048, ratio: 0.5 }),
+    initial: () => analogState(2048),
     input: (_state, values) => {
       const ratio = num(values.ratio);
       const raw = num(values.raw);
-      if (ratio !== undefined) return { raw: Math.round(ratio * 4095), ratio };
-      if (raw !== undefined) return { raw: Math.round(raw), ratio: Math.round((raw / 4095) * 10000) / 10000 };
+      // 實體板只讀得到原始值，比例一律由原始值換算；虛擬板照同樣的方式算，兩邊數字才會一致。
+      if (ratio !== undefined) return analogState(ratio * 4095);
+      if (raw !== undefined) return analogState(raw);
       return '請指定 0 到 1 之間的比例。';
     },
   },
 };
+
+function analogState(raw: number): State {
+  const rounded = Math.round(raw);
+  return { raw: rounded, ratio: Math.round((rounded / 4095) * 10000) / 10000 };
+}
 
 /** 哪些元件類型有虛擬行為（測試會確認合約裡的每一種都有）。 */
 export const VIRTUAL_TYPES: readonly string[] = Object.keys(BEHAVIORS);
@@ -170,8 +182,9 @@ export class VirtualDevice {
       return;
     }
     if (parsed.name === 'config' && isValidConfigMessage(data)) {
-      // 舊版或重複的設定不重新套用，避免狀態被重設。
-      if (data.version > this.configVersion) this.applyConfig(data, this.snapshot());
+      // 同一版重複送達時不重新套用，避免狀態被重設。版本號變小也要套用：
+      // 平台的資料重建後版本會從頭算，若只接受更大的版本，裝置就永遠收不到新設定。
+      if (data.version !== this.configVersion) this.applyConfig(data, this.snapshot(), this.types());
     } else if (parsed.name === 'cmd' && parsed.componentId !== undefined && isValidCommandMessage(data)) {
       const { name, args } = data as { name: string; args: Record<string, unknown> };
       this.runCommand(parsed.componentId, name, args);
@@ -195,7 +208,12 @@ export class VirtualDevice {
     return Object.fromEntries([...this.slots].map(([id, s]) => [id, s.state]));
   }
 
-  private applyConfig(config: DeviceConfig, restore: Record<string, unknown>): void {
+  private types(): Record<string, string> {
+    return Object.fromEntries([...this.slots].map(([id, s]) => [id, s.config.type]));
+  }
+
+  /** previousTypes：上一份設定中各代號的類型；有提供時，類型不同就不沿用狀態。 */
+  private applyConfig(config: DeviceConfig, restore: Record<string, unknown>, previousTypes?: Record<string, string>): void {
     this.clearTimers();
     this.slots.clear();
     this.configVersion = config.version;
@@ -204,8 +222,10 @@ export class VirtualDevice {
       const behavior = BEHAVIORS[c.type];
       if (!def || !behavior) continue;
       const previous = restore[c.id];
-      // 只有還符合這個元件類型的舊狀態才沿用（元件可能換過類型）。
-      const state = isValidState(def, previous) ? (previous as State) : behavior.initial(c.options);
+      // 只有同一種元件、且舊狀態仍合格時才沿用（同一個代號可能換過類型）。
+      const sameType = previousTypes === undefined || previousTypes[c.id] === c.type;
+      const usable = sameType && isValidState(def, previous);
+      const state = usable ? (behavior.resume?.(previous as State) ?? (previous as State)) : behavior.initial(c.options);
       const slot: Slot = { config: c, def, behavior, state, timer: undefined };
       this.slots.set(c.id, slot);
       this.publishState(slot);

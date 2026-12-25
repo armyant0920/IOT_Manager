@@ -178,6 +178,34 @@ if (boardSchema && pinFlags) {
   if (boardFiles.length === 0) fail('contract/boards: 沒有任何板子');
 }
 
+// ---------- 行為一致性情境 ----------
+const scenarios = readJson('contract/scenarios.json');
+if (scenarios) {
+  const names = new Set();
+  if (!Array.isArray(scenarios.scenarios) || scenarios.scenarios.length === 0) fail('scenarios.json: 沒有任何情境');
+  for (const sc of scenarios.scenarios ?? []) {
+    const where = `scenarios.json: ${sc.name}`;
+    if (!sc.name || names.has(sc.name)) fail(`${where}: 名稱缺少或重複`);
+    names.add(sc.name);
+    if (!Array.isArray(sc.components) || !Array.isArray(sc.steps) || sc.steps.length === 0) fail(`${where}: 需要 components 與 steps`);
+    for (const c of sc.components ?? []) {
+      if (!componentFiles.includes(`${c.type}.json`)) fail(`${where}: 元件類型 ${c.type} 不在合約中`);
+    }
+    for (const [i, step] of (sc.steps ?? []).entries()) {
+      const actions = ['config', 'cmd', 'input'].filter((k) => k in step);
+      if (actions.length > 1) fail(`${where}: 第 ${i + 1} 步只能有一個動作`);
+      if (!step.expect) fail(`${where}: 第 ${i + 1} 步缺少 expect`);
+      for (const k of Object.keys(step)) {
+        if (!['config', 'cmd', 'input', 'advanceMs', 'expect'].includes(k)) fail(`${where}: 第 ${i + 1} 步有不認得的欄位 ${k}`);
+      }
+    }
+  }
+  const covered = new Set((scenarios.scenarios ?? []).flatMap((sc) => (sc.components ?? []).map((c) => c.type)));
+  for (const f of componentFiles) {
+    if (!covered.has(f.replace(/\.json$/, ''))) fail(`scenarios.json: 沒有任何情境涵蓋元件 ${f}`);
+  }
+}
+
 // ---------- 產生檔 ----------
 function renderHeader(c) {
   const lines = [
@@ -202,6 +230,7 @@ function renderCoreIndex() {
     "import topics from '../../../../contract/mqtt-topics.json' with { type: 'json' };",
     "import messages from '../../../../contract/messages.json' with { type: 'json' };",
     "import pinFlags from '../../../../contract/pin-flags.json' with { type: 'json' };",
+    "import scenarios from '../../../../contract/scenarios.json' with { type: 'json' };",
   ];
   for (const f of componentFiles) lines.push(`import ${ident('c_', f)} from '../../../../contract/components/${f}' with { type: 'json' };`);
   for (const f of boardFiles) lines.push(`import ${ident('b_', f)} from '../../../../contract/boards/${f}' with { type: 'json' };`);
@@ -209,6 +238,7 @@ function renderCoreIndex() {
   lines.push('export const rawTopics = topics;');
   lines.push('export const rawMessages = messages;');
   lines.push('export const rawPinFlags = pinFlags;');
+  lines.push('export const rawScenarios = scenarios;');
   lines.push(`export const rawComponents: unknown[] = [${componentFiles.map((f) => ident('c_', f)).join(', ')}];`);
   lines.push(`export const rawBoards: unknown[] = [${boardFiles.map((f) => ident('b_', f)).join(', ')}];`);
   lines.push('');

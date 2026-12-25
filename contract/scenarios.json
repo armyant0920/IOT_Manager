@@ -1,0 +1,1053 @@
+{
+ "description": "行為一致性情境：虛擬板（packages/core 的 VirtualDevice）與實體韌體（firmware/lib/iotcore）都必須通過同一批情境，確保在網站上模擬的結果和燒到板子上的行為一致。",
+ "environment": {
+  "description": "情境開始時模擬的外界狀態。",
+  "temperature": 25,
+  "humidity": 60,
+  "analogRaw": 2048,
+  "switchOn": false
+ },
+ "stepFormat": {
+  "config": "下發新設定 { version, components }",
+  "cmd": "下指令 { component, name, args }",
+  "input": "外界變化 { component, values }；格式同模擬輸入 API",
+  "advanceMs": "動作之後讓時間前進的毫秒數（韌體需要時間做防彈跳與定時讀取）",
+  "expect.states": "此步驟結束時，這些元件最後回報的狀態必須完全相同",
+  "expect.events": "此步驟期間發出的事件，必須完全相同（含順序）；省略表示不應有任何事件",
+  "expect.absent": "此步驟結束時，這些元件不應存在（不再回報、指令無效）"
+ },
+ "scenarios": [
+  {
+   "name": "啟動後回報每個元件的初始狀態",
+   "components": [
+    {
+     "id": "lamp",
+     "type": "relay",
+     "pins": {
+      "signal": 26
+     },
+     "options": {
+      "activeLow": true
+     }
+    },
+    {
+     "id": "door",
+     "type": "switch",
+     "pins": {
+      "signal": 27
+     },
+     "options": {
+      "pullup": true,
+      "inverted": true,
+      "debounceMs": 50
+     }
+    },
+    {
+     "id": "room",
+     "type": "dht22",
+     "pins": {
+      "data": 4
+     },
+     "options": {
+      "intervalSec": 2
+     }
+    },
+    {
+     "id": "soil",
+     "type": "analog",
+     "pins": {
+      "signal": 34
+     },
+     "options": {
+      "intervalSec": 1
+     }
+    },
+    {
+     "id": "bell",
+     "type": "buzzer",
+     "pins": {
+      "signal": 25
+     },
+     "options": {
+      "active": false
+     }
+    }
+   ],
+   "steps": [
+    {
+     "advanceMs": 100,
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": false
+       },
+       "door": {
+        "on": false
+       },
+       "room": {
+        "temperature": 25,
+        "humidity": 60
+       },
+       "soil": {
+        "raw": 2048,
+        "ratio": 0.5001
+       },
+       "bell": {
+        "on": false
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "繼電器：開、關、切換",
+   "components": [
+    {
+     "id": "lamp",
+     "type": "relay",
+     "pins": {
+      "signal": 26
+     },
+     "options": {
+      "activeLow": true
+     }
+    }
+   ],
+   "steps": [
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "set",
+      "args": {
+       "on": true
+      }
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "set",
+      "args": {
+       "on": true
+      }
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "toggle",
+      "args": {}
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": false
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "toggle",
+      "args": {}
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "set",
+      "args": {
+       "on": false
+      }
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": false
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "不合約的指令不改變狀態",
+   "components": [
+    {
+     "id": "lamp",
+     "type": "relay",
+     "pins": {
+      "signal": 26
+     },
+     "options": {
+      "activeLow": true
+     }
+    },
+    {
+     "id": "room",
+     "type": "dht22",
+     "pins": {
+      "data": 4
+     },
+     "options": {
+      "intervalSec": 2
+     }
+    }
+   ],
+   "steps": [
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "set",
+      "args": {
+       "on": true
+      }
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "explode",
+      "args": {}
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "set",
+      "args": {
+       "on": "yes"
+      }
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "set",
+      "args": {}
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "ghost",
+      "name": "set",
+      "args": {
+       "on": false
+      }
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "room",
+      "name": "set",
+      "args": {
+       "on": true
+      }
+     },
+     "advanceMs": 100,
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       },
+       "room": {
+        "temperature": 25,
+        "humidity": 60
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "開關：狀態改變時回報並發出事件",
+   "components": [
+    {
+     "id": "door",
+     "type": "switch",
+     "pins": {
+      "signal": 27
+     },
+     "options": {
+      "pullup": true,
+      "inverted": true,
+      "debounceMs": 50
+     }
+    }
+   ],
+   "steps": [
+    {
+     "input": {
+      "component": "door",
+      "values": {
+       "on": true
+      }
+     },
+     "advanceMs": 200,
+     "expect": {
+      "states": {
+       "door": {
+        "on": true
+       }
+      },
+      "events": [
+       {
+        "component": "door",
+        "name": "changed",
+        "payload": {
+         "on": true
+        }
+       }
+      ]
+     }
+    },
+    {
+     "input": {
+      "component": "door",
+      "values": {
+       "on": true
+      }
+     },
+     "advanceMs": 200,
+     "expect": {
+      "states": {
+       "door": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "input": {
+      "component": "door",
+      "values": {
+       "on": false
+      }
+     },
+     "advanceMs": 200,
+     "expect": {
+      "states": {
+       "door": {
+        "on": false
+       }
+      },
+      "events": [
+       {
+        "component": "door",
+        "name": "changed",
+        "payload": {
+         "on": false
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "開關：不用上拉、高電位為開（感應模組）",
+   "components": [
+    {
+     "id": "pir",
+     "type": "switch",
+     "pins": {
+      "signal": 35
+     },
+     "options": {
+      "pullup": false,
+      "inverted": false,
+      "debounceMs": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "advanceMs": 50,
+     "expect": {
+      "states": {
+       "pir": {
+        "on": false
+       }
+      }
+     }
+    },
+    {
+     "input": {
+      "component": "pir",
+      "values": {
+       "on": true
+      }
+     },
+     "advanceMs": 100,
+     "expect": {
+      "states": {
+       "pir": {
+        "on": true
+       }
+      },
+      "events": [
+       {
+        "component": "pir",
+        "name": "changed",
+        "payload": {
+         "on": true
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "溫溼度：讀值改變後回報",
+   "components": [
+    {
+     "id": "room",
+     "type": "dht22",
+     "pins": {
+      "data": 4
+     },
+     "options": {
+      "intervalSec": 2
+     }
+    }
+   ],
+   "steps": [
+    {
+     "input": {
+      "component": "room",
+      "values": {
+       "temperature": 31.5
+      }
+     },
+     "advanceMs": 2500,
+     "expect": {
+      "states": {
+       "room": {
+        "temperature": 31.5,
+        "humidity": 60
+       }
+      }
+     }
+    },
+    {
+     "input": {
+      "component": "room",
+      "values": {
+       "humidity": 72
+      }
+     },
+     "advanceMs": 2500,
+     "expect": {
+      "states": {
+       "room": {
+        "temperature": 31.5,
+        "humidity": 72
+       }
+      }
+     }
+    },
+    {
+     "input": {
+      "component": "room",
+      "values": {
+       "temperature": -5,
+       "humidity": 0
+      }
+     },
+     "advanceMs": 2500,
+     "expect": {
+      "states": {
+       "room": {
+        "temperature": -5,
+        "humidity": 0
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "類比：比例由原始讀值換算",
+   "components": [
+    {
+     "id": "soil",
+     "type": "analog",
+     "pins": {
+      "signal": 34
+     },
+     "options": {
+      "intervalSec": 1
+     }
+    }
+   ],
+   "steps": [
+    {
+     "input": {
+      "component": "soil",
+      "values": {
+       "ratio": 1
+      }
+     },
+     "advanceMs": 1500,
+     "expect": {
+      "states": {
+       "soil": {
+        "raw": 4095,
+        "ratio": 1
+       }
+      }
+     }
+    },
+    {
+     "input": {
+      "component": "soil",
+      "values": {
+       "ratio": 0
+      }
+     },
+     "advanceMs": 1500,
+     "expect": {
+      "states": {
+       "soil": {
+        "raw": 0,
+        "ratio": 0
+       }
+      }
+     }
+    },
+    {
+     "input": {
+      "component": "soil",
+      "values": {
+       "ratio": 0.25
+      }
+     },
+     "advanceMs": 1500,
+     "expect": {
+      "states": {
+       "soil": {
+        "raw": 1024,
+        "ratio": 0.2501
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "蜂鳴器：響指定時間後自動停，可提前停止",
+   "components": [
+    {
+     "id": "bell",
+     "type": "buzzer",
+     "pins": {
+      "signal": 25
+     },
+     "options": {
+      "active": false
+     }
+    }
+   ],
+   "steps": [
+    {
+     "cmd": {
+      "component": "bell",
+      "name": "beep",
+      "args": {
+       "durationMs": 500
+      }
+     },
+     "advanceMs": 300,
+     "expect": {
+      "states": {
+       "bell": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "advanceMs": 400,
+     "expect": {
+      "states": {
+       "bell": {
+        "on": false
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "bell",
+      "name": "beep",
+      "args": {
+       "durationMs": 5000,
+       "frequency": 880
+      }
+     },
+     "advanceMs": 100,
+     "expect": {
+      "states": {
+       "bell": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "bell",
+      "name": "stop",
+      "args": {}
+     },
+     "expect": {
+      "states": {
+       "bell": {
+        "on": false
+       }
+      }
+     }
+    },
+    {
+     "advanceMs": 6000,
+     "expect": {
+      "states": {
+       "bell": {
+        "on": false
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "bell",
+      "name": "beep",
+      "args": {
+       "durationMs": 99999
+      }
+     },
+     "advanceMs": 100,
+     "expect": {
+      "states": {
+       "bell": {
+        "on": false
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "換設定：留下來的繼電器維持狀態，新增的從初始值開始，移除的消失",
+   "components": [
+    {
+     "id": "lamp",
+     "type": "relay",
+     "pins": {
+      "signal": 26
+     },
+     "options": {
+      "activeLow": true
+     }
+    },
+    {
+     "id": "door",
+     "type": "switch",
+     "pins": {
+      "signal": 27
+     },
+     "options": {
+      "pullup": true,
+      "inverted": true,
+      "debounceMs": 50
+     }
+    }
+   ],
+   "steps": [
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "set",
+      "args": {
+       "on": true
+      }
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "config": {
+      "version": 2,
+      "components": [
+       {
+        "id": "lamp",
+        "type": "relay",
+        "pins": {
+         "signal": 26
+        },
+        "options": {
+         "activeLow": true
+        }
+       },
+       {
+        "id": "fan",
+        "type": "relay",
+        "pins": {
+         "signal": 32
+        },
+        "options": {
+         "activeLow": false
+        }
+       }
+      ]
+     },
+     "advanceMs": 100,
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       },
+       "fan": {
+        "on": false
+       }
+      },
+      "absent": [
+       "door"
+      ]
+     }
+    },
+    {
+     "cmd": {
+      "component": "fan",
+      "name": "toggle",
+      "args": {}
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       },
+       "fan": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "input": {
+      "component": "door",
+      "values": {
+       "on": true
+      }
+     },
+     "advanceMs": 200,
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       },
+       "fan": {
+        "on": true
+       }
+      },
+      "absent": [
+       "door"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "換設定：同一個代號換了類型，不沿用舊狀態",
+   "components": [
+    {
+     "id": "x",
+     "type": "relay",
+     "pins": {
+      "signal": 26
+     },
+     "options": {
+      "activeLow": true
+     }
+    }
+   ],
+   "steps": [
+    {
+     "cmd": {
+      "component": "x",
+      "name": "set",
+      "args": {
+       "on": true
+      }
+     },
+     "expect": {
+      "states": {
+       "x": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "config": {
+      "version": 2,
+      "components": [
+       {
+        "id": "x",
+        "type": "buzzer",
+        "pins": {
+         "signal": 26
+        },
+        "options": {
+         "active": true
+        }
+       }
+      ]
+     },
+     "advanceMs": 100,
+     "expect": {
+      "states": {
+       "x": {
+        "on": false
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "重複收到同一版設定不會重設狀態；格式錯誤的設定被忽略",
+   "components": [
+    {
+     "id": "lamp",
+     "type": "relay",
+     "pins": {
+      "signal": 26
+     },
+     "options": {
+      "activeLow": true
+     }
+    }
+   ],
+   "steps": [
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "set",
+      "args": {
+       "on": true
+      }
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "config": {
+      "version": 1,
+      "components": []
+     },
+     "advanceMs": 50,
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "config": {
+      "components": []
+     },
+     "advanceMs": 50,
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "config": {
+      "version": 3,
+      "components": [
+       {
+        "id": "bad id",
+        "type": "relay",
+        "pins": {
+         "signal": 26
+        },
+        "options": {}
+       }
+      ]
+     },
+     "advanceMs": 50,
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": true
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "lamp",
+      "name": "toggle",
+      "args": {}
+     },
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": false
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "版本號變小的設定也要套用（平台重建後版本會從頭算）",
+   "components": [
+    {
+     "id": "lamp",
+     "type": "relay",
+     "pins": {
+      "signal": 26
+     },
+     "options": {
+      "activeLow": true
+     }
+    }
+   ],
+   "initialVersion": 7,
+   "steps": [
+    {
+     "config": {
+      "version": 2,
+      "components": [
+       {
+        "id": "lamp",
+        "type": "relay",
+        "pins": {
+         "signal": 26
+        },
+        "options": {
+         "activeLow": true
+        }
+       },
+       {
+        "id": "bell",
+        "type": "buzzer",
+        "pins": {
+         "signal": 25
+        },
+        "options": {
+         "active": false
+        }
+       }
+      ]
+     },
+     "advanceMs": 50,
+     "expect": {
+      "states": {
+       "lamp": {
+        "on": false
+       },
+       "bell": {
+        "on": false
+       }
+      }
+     }
+    },
+    {
+     "cmd": {
+      "component": "bell",
+      "name": "beep",
+      "args": {
+       "durationMs": 100
+      }
+     },
+     "advanceMs": 50,
+     "expect": {
+      "states": {
+       "bell": {
+        "on": true
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
