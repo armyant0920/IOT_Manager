@@ -1,7 +1,11 @@
 **/node_modules
 **/dist
 .git
-legacy
-firmware
 docs
 data
+e2e
+test-results
+firmware/.pio
+firmware/build_host
+firmware/test_host
+firmware-dist

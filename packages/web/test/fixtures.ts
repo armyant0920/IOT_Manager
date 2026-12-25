@@ -4,6 +4,8 @@ import { state } from '../src/store';
 export function resetStore(): void {
   state.auth = { setupRequired: false, authenticated: true, username: 'admin' };
   state.catalog = { contractVersion: CONTRACT_VERSION, boards: [...BOARDS], components: [...COMPONENTS], pinFlags: { ...PIN_FLAGS } };
+  state.firmware = { available: true, version: '0.2.0', chips: ['esp32', 'esp32s3', 'esp32c3'] };
+  state.serverInfo = { mqttPort: 1883, publicHost: null, addresses: ['192.168.1.10'] };
   state.devices = [];
   state.devicesLoaded = true;
   state.live = 'open';

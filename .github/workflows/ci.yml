@@ -83,6 +83,12 @@ jobs:
             if curl -fsS http://127.0.0.1:3000/api/health | grep -q '"status":"ok"'; then
               curl -fsS http://127.0.0.1:3000/ | grep -q '<div id="app">'
               curl -fsS http://127.0.0.1:3000/api/auth/status | grep -q '"setupRequired":true'
+              # 映像內含韌體：燒錄用的 manifest 與三種晶片的檔案都要拿得到。
+              curl -fsS http://127.0.0.1:3000/firmware/manifest.json | grep -q '"ESP32-C3"'
+              for chip in esp32 esp32s3 esp32c3; do
+                test "$(curl -fsS http://127.0.0.1:3000/firmware/$chip/merged.bin | wc -c)" -gt 100000
+                test "$(curl -fsS http://127.0.0.1:3000/firmware/$chip/firmware.bin | wc -c)" -gt 100000
+              done
               exit 0
             fi
             sleep 1

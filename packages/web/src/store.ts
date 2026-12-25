@@ -5,8 +5,11 @@ import type {
   CatalogResponse,
   ComponentDef,
   DeviceView,
+  FirmwareInfo,
   Issue,
   LiveMessage,
+  Runtime,
+  ServerInfo,
 } from '@iot/core';
 import { ApiFailure, request } from './api';
 
@@ -15,6 +18,8 @@ export type LiveState = 'idle' | 'connecting' | 'open' | 'retrying';
 export const state = reactive({
   auth: undefined as AuthStatus | undefined,
   catalog: undefined as CatalogResponse | undefined,
+  firmware: undefined as FirmwareInfo | undefined,
+  serverInfo: undefined as ServerInfo | undefined,
   devices: [] as DeviceView[],
   devicesLoaded: false,
   live: 'idle' as LiveState,
@@ -101,6 +106,32 @@ export async function saveComponents(id: string, components: unknown[], labels?:
   });
   upsert(device);
   return issues;
+}
+
+/**
+ * 切換由誰執行這台裝置。轉為實體時回傳新核發的權杖——只有這一次拿得到，
+ * 呼叫端要立刻寫進板子，不要存起來。
+ */
+export async function setRuntime(id: string, runtime: Runtime, host?: string): Promise<string | undefined> {
+  const { device, token } = await request<{ device: DeviceView; token?: string }>('POST', `/api/devices/${id}/runtime`, {
+    runtime,
+    ...(host === undefined ? {} : { host }),
+  });
+  upsert(device);
+  return token;
+}
+
+export async function loadBoardInfo(): Promise<void> {
+  const [firmware, serverInfo] = await Promise.all([
+    request<FirmwareInfo>('GET', '/api/firmware'),
+    request<ServerInfo>('GET', '/api/server-info'),
+  ]);
+  state.firmware = firmware;
+  state.serverInfo = serverInfo;
+}
+
+export function sendOta(id: string): Promise<{ version: string }> {
+  return request('POST', `/api/devices/${id}/ota`);
 }
 
 export function sendCommand(deviceId: string, componentId: string, name: string, args: Record<string, unknown> = {}): Promise<unknown> {

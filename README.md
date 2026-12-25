@@ -4,6 +4,7 @@
 
 - 計畫與架構：[`docs/PLAN.md`](docs/PLAN.md)
 - 進度：[`docs/ROADMAP.md`](docs/ROADMAP.md)
+- 部署、接上實體板、從外面連回家：[`docs/DEPLOY.md`](docs/DEPLOY.md)
 
 ## 目錄
 
@@ -30,15 +31,11 @@ pnpm verify       # 合約檢查、lint、型別、測試、建置、韌體主�
 
 ## 在自己的電腦上執行
 
-需要 Docker。
+需要 Docker。完整步驟（含板子怎麼接上來、怎麼從外面連回家）見 [`docs/DEPLOY.md`](docs/DEPLOY.md)。
 
 ```bash
 docker compose up -d --build
 ```
 
-然後開 <http://localhost:3000>。第一次開啟會請你建立管理者帳號；接著按「新增虛擬板」，不需要任何硬體就能接上元件操作。資料庫存在 Docker 的 `iot-data` 磁碟區，重建容器不會遺失。
-
-| 埠 | 用途 |
-|---|---|
-| 3000 | 網頁與 API |
-| 1883 | MQTT，板子連入用 |
+第一次建置會編譯韌體，需要幾分鐘。完成後開 <http://localhost:3000>：第一次開啟會請你建立管理者帳號；
+接著按「新增虛擬板」，不需要任何硬體就能接上元件操作。測試滿意後，到裝置的「板子」分頁把它搬到實體板。

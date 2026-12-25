@@ -1,4 +1,5 @@
 // 手機尺寸的完整操作流程。各步驟共用同一個資料庫，必須依序執行。
+// 檔名的序號決定測試檔之間的順序：這個檔案假設資料庫是全新的，必須最先執行。
 import { expect, test, type Page } from '@playwright/test';
 import { ADMIN, SHOTS, card, shot, signIn as login } from './helpers';
 

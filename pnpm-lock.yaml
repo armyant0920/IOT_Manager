@@ -29,6 +29,9 @@ importers:
       globals:
         specifier: ^17.15.1
         version: 17.15.1
+      mqtt:
+        specifier: ^5.18.1
+        version: 5.18.1
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

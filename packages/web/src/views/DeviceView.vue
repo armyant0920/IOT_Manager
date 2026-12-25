@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import type { ComponentConfig, Issue } from '@iot/core';
 import { messageOf } from '../api';
 import AddComponentForm from '../components/AddComponentForm.vue';
+import BoardView from '../components/BoardView.vue';
 import ComponentCard from '../components/ComponentCard.vue';
 import StatusPills from '../components/StatusPills.vue';
 import WiringView, { type Draft } from '../components/WiringView.vue';
@@ -12,7 +13,7 @@ import { boardOf, deleteDevice, deviceById, saveComponents } from '../store';
 const props = defineProps<{ id: string }>();
 const router = useRouter();
 const device = computed(() => deviceById(props.id));
-const tab = ref<'control' | 'wiring'>('control');
+const tab = ref<'control' | 'wiring' | 'board'>('control');
 const dialog = ref<HTMLDialogElement>();
 const adding = ref(false);
 const draft = ref<Draft>();
@@ -77,6 +78,7 @@ async function removeDevice() {
     <div class="tabs" role="tablist" aria-label="裝置頁面">
       <button type="button" role="tab" :aria-selected="tab === 'control'" @click="tab = 'control'">操作</button>
       <button type="button" role="tab" :aria-selected="tab === 'wiring'" @click="tab = 'wiring'">接線</button>
+      <button type="button" role="tab" :aria-selected="tab === 'board'" @click="tab = 'board'">板子</button>
     </div>
 
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
@@ -106,7 +108,8 @@ async function removeDevice() {
       </div>
     </template>
 
-    <WiringView v-else v-model:draft="draft" :device="device" @add="openAdd" />
+    <WiringView v-else-if="tab === 'wiring'" v-model:draft="draft" :device="device" @add="openAdd" />
+    <BoardView v-else :device="device" @wiring="tab = 'wiring'" />
 
     <dialog ref="dialog" aria-labelledby="add-component-title" @close="adding = false">
       <AddComponentForm v-if="adding" :device="device" allow-pick @done="closeAdd" @cancel="closeAdd()" @pick="pickOnDiagram" />

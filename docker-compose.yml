@@ -1,4 +1,5 @@
 # 在自己的電腦上執行：docker compose up -d --build，然後開 http://localhost:3000
+# 完整說明見 docs/DEPLOY.md。
 services:
   iot-manager:
     build: .
@@ -6,6 +7,10 @@ services:
     ports:
       - "3000:3000"   # 網頁與 API
       - "1883:1883"   # MQTT，供板子連入
+    environment:
+      # 這台電腦在家裡網路上的 IP（例如 192.168.1.10）。板子用它連回來；
+      # 在 Docker 裡伺服器無法自己得知，所以要在這裡填。可用 .env 檔設定：PUBLIC_HOST=192.168.1.10
+      PUBLIC_HOST: ${PUBLIC_HOST:-}
     volumes:
       - iot-data:/data
 volumes:

@@ -21,6 +21,9 @@
 - `firmware/lib/iotcore` 必須能以 C++11 編譯（板子的工具鏈），`verify.sh` 會檢查。
 - `firmware/diagram.json` 由 `toWokwiDiagram` 產生（測試會比對）；改了接線規則或 `wokwi` 對應表後要重新產生。
 - `firmware/lib/iotcore/src/contract_topics.h` 與 `packages/core/src/generated/` 是產生檔，不手改。
+- WiFi 密碼只在瀏覽器與板子之間傳遞（`packages/web/src/serial.ts`），不可送到伺服器或寫入任何儲存。
+- 無線更新的下載網址必須用板子開通時的伺服器位址（`devices.server_host`），韌體會拒絕其他主機。
+- `e2e/` 的測試檔以序號命名決定順序；`1-dashboard` 假設資料庫是全新的，必須最先執行。
 - 回給使用者的 API 錯誤用 `ApiError`（`packages/server/src/errors.ts`），訊息寫白話中文。
 - 密碼、權杖只存雜湊；權杖只在核發當下回傳一次，不寫進 log。
 - 每個功能都要有測試；不得為了通過而略過、停用或刪除測試。
